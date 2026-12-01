@@ -287,6 +287,11 @@ test.describe('Página Home', () => {
         body: JSON.stringify(MOCK_ALERTS),
       })
     );
+    await page.route(/\/me\/observations$/, (route) => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ items: [] }),
+    }));
     let documents = [...MOCK_DOCUMENTS];
     await page.route(/\/me\/documents(\?.*)?$/, (route) => {
       if (route.request().method() === 'POST') {
@@ -824,6 +829,71 @@ test.describe('Página Home', () => {
   test('exibe vacinas do paciente', async ({ page }) => {
     await expect(page.getByText('COVID-19 (Pfizer)')).toBeVisible({ timeout: 10000 });
   });
+
+  for (const width of [320, 1280]) {
+    test(`revisa resultados de OCR em ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 820 });
+      let documentItem = {
+        document_id: 41,
+        title: 'Exame de sangue',
+        type: 'exam',
+        original_filename: 'exame.pdf',
+        media_type: 'application/pdf',
+        size_bytes: 2048,
+        status: 'uploaded',
+        created_at: '2026-11-30T12:00:00Z',
+        uploaded_by_doctor: null,
+      };
+      const result = {
+        field_id: 'field-1', analyte: 'Glicemia', value: '98', unit: 'mg/dL',
+        collected_on: null, reference_range: '70-99', confidence: 0.72,
+        reviewed: false, original_value: '98',
+      };
+      await page.route('**/me/documents**', (route) => {
+        const request = route.request();
+        const pathname = new URL(request.url()).pathname;
+        if (pathname.endsWith('/extraction') && request.method() === 'POST') {
+          documentItem = { ...documentItem, status: 'needs_review' };
+          return route.fulfill({ status: 202, contentType: 'application/json', body: JSON.stringify({ document_id: 41, status: 'processing' }) });
+        }
+        if (pathname.endsWith('/extraction') && request.method() === 'PUT') {
+          return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ document_id: 41, status: 'needs_review', results: [result] }) });
+        }
+        if (pathname.endsWith('/extraction')) {
+          return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ document_id: 41, status: 'needs_review', results: [result] }) });
+        }
+        if (pathname.endsWith('/confirm')) {
+          documentItem = { ...documentItem, status: 'confirmed' };
+          return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ document_id: 41, status: 'confirmed', observations: [] }),
+        });
+        }
+        return fulfillPaged(route, {
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify([documentItem]),
+        });
+      });
+
+      await page.reload();
+      await waitForHydration(page);
+      const extractButton = page.getByRole('button', { name: 'Extrair resultados de Exame de sangue' });
+      await extractButton.scrollIntoViewIfNeeded();
+      await expect(extractButton).toBeVisible();
+      await extractButton.click();
+      await page.getByRole('button', { name: 'Revisar resultados de Exame de sangue' }).click();
+      await expect(page.getByText('72% de confiança do OCR')).toBeVisible();
+      const confirm = page.getByRole('button', { name: 'Confirmar resultados' });
+      await expect(confirm).toBeDisabled();
+      await page.getByRole('checkbox').check();
+      await expect(confirm).toBeEnabled();
+      await confirm.click();
+      await expect(page.getByText('Confirmado')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    });
+  }
 
   test('usa diálogo responsivo para registrar vacina', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

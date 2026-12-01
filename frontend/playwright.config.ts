@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000';
+const DEV_PORT = process.env.PLAYWRIGHT_DEV_PORT || '3000';
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || `http://localhost:${DEV_PORT}`;
 
 export default defineConfig({
   testDir: './tests',
@@ -13,6 +14,9 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: 'on-first-retry',
+    launchOptions: process.env.PLAYWRIGHT_EXECUTABLE_PATH
+      ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH }
+      : undefined,
   },
   projects: [
     {
@@ -22,9 +26,9 @@ export default defineConfig({
   ],
   // Só sobe o Next.js localmente — no Docker o frontend já está rodando
   webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
-    command: 'npm run dev',
+    command: `npm run dev -- --port ${DEV_PORT}`,
     env: { NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? 'dus-playwright.apps.googleusercontent.com' },
-    url: 'http://localhost:3000',
+    url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
   },

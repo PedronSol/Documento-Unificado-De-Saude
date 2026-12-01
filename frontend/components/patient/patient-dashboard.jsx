@@ -2,6 +2,7 @@
 
 import { AlertsSection } from "@/components/alerts/alerts-section";
 import { DocumentsSection } from "@/components/documents/documents-section";
+import { HealthObservations } from "@/components/documents/health-observations";
 import { HealthMarkers } from "@/components/markers/health-markers";
 import { BloodTypeFact } from "@/components/patient/blood-type-fact";
 import { CareInvitations } from "@/components/patient/care-invitations";
@@ -58,6 +59,7 @@ export default function PatientDashboard({
           isAdult={profile.is_adult}
           onUnauthenticated={onUnauthenticated}
         />
+        <HealthObservations onUnauthenticated={onUnauthenticated} />
         <VaccinationHistory
           isAdult={profile.is_adult}
           onUnauthenticated={onUnauthenticated}

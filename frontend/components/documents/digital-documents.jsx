@@ -13,6 +13,7 @@ import {
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PaginatedList } from "@/components/ui/paginated-list";
 import { apiFetch, readApiError } from "@/lib/api";
+import { OcrReviewPanel } from "@/components/documents/ocr-review-panel";
 
 
 const TYPE_LABELS = Object.fromEntries(
@@ -193,6 +194,27 @@ export function DigitalDocuments({
     }
   }
 
+  async function startOcr(documentItem) {
+    setOperationError("");
+    try {
+      const response = await apiFetch(
+        `${basePath}/${documentItem.document_id}/extraction`,
+        { method: "POST" },
+      );
+      if (response.status === 401) {
+        onUnauthenticated();
+        return;
+      }
+      if (!response.ok) {
+        setOperationError((await readApiError(response, "Não foi possível iniciar a leitura do documento.")).message);
+        return;
+      }
+      list.resource.reload();
+    } catch {
+      setOperationError("Não foi possível iniciar a leitura do documento.");
+    }
+  }
+
   return (
     <section className="clinical-section document-section" aria-labelledby="documents-title">
       <header>
@@ -253,6 +275,23 @@ export function DigitalDocuments({
                   ) : null}
                 </button>
                 <span className="document-status">{STATUS_LABELS[documentItem.status] || documentItem.status}</span>
+                {isAdult && documentItem.type === "exam" && documentItem.status === "uploaded" ? (
+                  <button
+                    className="ocr-review-trigger"
+                    type="button"
+                    aria-label={`Extrair resultados de ${documentItem.title}`}
+                    onClick={() => startOcr(documentItem)}
+                  >
+                    Extrair resultados
+                  </button>
+                ) : null}
+                {isAdult && documentItem.type === "exam" && documentItem.status === "needs_review" ? (
+                  <OcrReviewPanel
+                    documentItem={documentItem}
+                    onUnauthenticated={onUnauthenticated}
+                    onComplete={() => list.resource.reload()}
+                  />
+                ) : null}
                 <div className="document-actions">
                   <button
                     type="button"
