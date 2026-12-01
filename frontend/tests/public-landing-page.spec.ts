@@ -26,7 +26,10 @@ test.describe('Landing pública', () => {
         await expect(menu).toHaveAttribute('aria-expanded', 'false');
       } else {
         await expect(page.getByRole('link', { name: 'Criar meu DUS', exact: true })).toHaveAttribute('href', '/register');
-        await expect(page.getByRole('link', { name: 'Entrar', exact: true })).toHaveAttribute('href', '/login');
+        const loginLink = page.getByRole('link', { name: 'Entrar', exact: true });
+        const createLink = page.getByRole('link', { name: 'Criar meu DUS', exact: true });
+        await expect(loginLink).toHaveAttribute('href', '/login');
+        expect(await loginLink.evaluate((link, create) => Boolean(link.compareDocumentPosition(create) & Node.DOCUMENT_POSITION_FOLLOWING), await createLink.elementHandle())).toBe(true);
       }
     });
   }

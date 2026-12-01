@@ -11,8 +11,8 @@ const landingMarkup = sourceBody
   .replaceAll(' target="_blank"', "")
   .replaceAll(' rel="noopener noreferrer"', "")
   .replace(
-    "      <!-- Botão Hambúrguer Mobile -->",
-    '      <a href="/login" class="header-login-link">Entrar</a>\n\n      <!-- Botão Hambúrguer Mobile -->',
+    "      <!-- Botão CTA Desktop -->",
+    '      <a href="/login" class="header-login-link">Entrar</a>\n\n      <!-- Botão CTA Desktop -->',
   )
   .replace(
     '          <div class="hero-proof-list">',

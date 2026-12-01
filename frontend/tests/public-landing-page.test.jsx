@@ -15,7 +15,10 @@ describe("public landing page", () => {
     expect(container.querySelectorAll(".app-screenshot-real")).toHaveLength(3);
     expect(container.querySelector(".phone-mockup-benefits img")).toHaveAttribute("src", "/landing/assets/dus-documents.png");
     expect(screen.getAllByRole("link", { name: /criar meu dus/i }).every((link) => link.getAttribute("href") === "/register")).toBe(true);
-    expect(screen.getByRole("link", { name: "Entrar" })).toHaveAttribute("href", "/login");
+    const headerLogin = screen.getByRole("link", { name: "Entrar" });
+    const headerCreate = container.querySelector(".header-cta-link");
+    expect(headerLogin).toHaveAttribute("href", "/login");
+    expect(headerLogin.compareDocumentPosition(headerCreate) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole("link", { name: "Já tenho conta" })).toHaveAttribute("href", "/login");
   });
 
