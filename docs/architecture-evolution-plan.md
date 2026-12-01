@@ -236,7 +236,7 @@ flowchart TD
 | 9 | Cadastro local de pacientes e Google opcional | 3, 4 | DONE | `00303f3` |
 | 10 | Governança administrativa e vínculos | 5, 7, 9 | DONE | [PR #10](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/10) |
 | 11 | Armazenamento e digitalização de documentos | 5, 7, 10 | DONE | [PR #12](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/12) |
-| 12 | OCR e revisão | 11; executado após 16 | PLANNED (postergado) | `docs/specs/021-health-document-ocr.md` |
+| 12 | OCR e revisão | 11; execução após deploy inicial no Railway | DONE | `f563bb3`, `e04f14b`, `101ad09`; validação local registrada abaixo |
 | 13 | Organização do frontend | 3, 4, 7–11, 15 | DONE | [PR #13](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/13) |
 | 14 | Consolidação operacional | 7–11, 13, 15 | PLANNED | — |
 | 15 | Cadastro assistido de pacientes e responsáveis legais | 7, 8, 9, 10 | DONE | [PR #11](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/11) |
@@ -625,30 +625,60 @@ inseri-los no histórico.
 
 **Dependências:** Step 11.
 
-**Ordem de execução:** postergado em 2026-10-11; será o último step executado,
-depois do Step 16. Ao ser retomado, a spec `021` deve revisar o impacto no
-frontend organizado pelo Step 13, na CI do Step 14 e no ambiente publicado pelo
-Step 16 (por exemplo, dependências do engine OCR na imagem do backend).
+**Ordem de execução:** retomado após o deploy inicial (Step 16) no Railway. A
+revisão confirmou impacto no frontend e na imagem backend; Tesseract foi
+validado dentro da imagem, e o worker executa no lifespan do serviço.
+
+**Plano de execução:**
+
+1. Revisar e aprovar a spec `021`: iniciar com o modelo/confiança definidos,
+   recomendar Tesseract 5 local com `por+eng`, confirmar política de retenção e
+   compatibilidade com os recursos Railway.
+2. Escrever testes RED para job persistido, reivindicação concorrente,
+   transições de estado, ownership e falha usando engine fake.
+3. Implementar worker MySQL e APIs assíncronas com o engine fake; executar
+   REFACTOR e regressões backend.
+4. Adicionar migration forward-only e testar em banco limpo e na versão
+   corrente; integrar revisão/correção/confirmação na feature de documentos.
+5. Integrar engine local sob contrato pequeno e worker no lifespan do backend
+   para compartilhar o volume Railway; validar CI/capacidade, sem enviar dados
+   clínicos a terceiros.
+6. Executar testes afetados, Playwright em viewport estreita e ampla, build,
+   `git diff --check` e atualizar status/referência.
 
 ### Tarefas
 
-- [ ] Escrever testes usando um OCR fake antes da integração real.
-- [ ] Criar tabela `ocr_jobs`.
-- [ ] Criar worker simples baseado no banco, sem Redis inicialmente.
-- [ ] Tornar o processamento idempotente.
-- [ ] Salvar texto, campos, confiança e erros.
-- [ ] Marcar baixa confiança para revisão obrigatória.
-- [ ] Criar endpoint de acompanhamento do processamento.
-- [ ] Criar endpoints de correção e confirmação.
-- [ ] Vincular biomarcadores ao documento somente após confirmação.
-- [ ] Preservar documento original quando o OCR falhar.
-- [ ] Criar interface de revisão e testes ponta a ponta.
+- [x] Escrever testes usando um OCR fake antes da integração real.
+- [x] Criar tabela `ocr_jobs` e migration `0017_health_document_ocr`.
+- [x] Criar worker simples baseado no banco, sem Redis inicialmente.
+- [x] Tornar o processamento e a confirmação idempotentes.
+- [x] Salvar texto, campos, confiança e erros sanitizados.
+- [x] Marcar baixa confiança para revisão obrigatória.
+- [x] Criar endpoint de acompanhamento do processamento.
+- [x] Criar endpoints de correção e confirmação.
+- [x] Vincular observações ao documento somente após confirmação.
+- [x] Preservar documento original quando o OCR falhar.
+- [x] Criar interface de revisão, histórico e testes responsivos.
 
 ### Critérios de conclusão
 
-- Upload HTTP não aguarda OCR.
-- Reprocessamento não duplica biomarcadores.
-- Dados somente entram no histórico após confirmação.
+- [x] Upload HTTP não aguarda OCR.
+- [x] Reprocessamento não duplica observações.
+- [x] Dados somente entram no histórico após confirmação.
+- [x] Remoção apaga rascunho/texto OCR e preserva observações confirmadas com
+      origem marcada como removida.
+- [x] Semântica visual testada a 320 px e 1280 px.
+- [x] Imagem Railway contém Tesseract 5.5.0 e idiomas português/inglês.
+
+**Validação:** backend 272 passed/78 skipped; integração MySQL real 2 passed;
+frontend 370 passed; Playwright 2 passed (320 px e 1280 px); build Next.js e
+build `backend/Dockerfile.railway` aprovados; `git diff --check` registrado na
+revisão final. `npm run lint` não pôde ser executado: o ambiente resolveu o
+ESLint global 6.4.0 sem configuração; o projeto não declara uma dependência
+local nem configuração de ESLint.
+
+**Impacto no frontend:** registrado e implementado na feature de documentos do
+paciente, com revisão/correção/confirmar OCR e histórico de observações.
 
 ## Step 13 — Organização incremental do frontend
 
@@ -931,3 +961,6 @@ Uma tarefa só pode ser marcada como `DONE` quando:
 | 2026-11-06 | 11 (complemento) | SPEC APPROVED → DONE | `docs/specs/045-document-inline-opening.md`, `8cfede6` | Tocar no documento abre o arquivo em nova aba por URL `blob:` temporária, sem download; download explícito, endpoint e auditoria preservados. RED 6 falhas/14 sucessos → GREEN 20; 367 unitários, 61 E2E (320/1280 px) e build aprovados. PDF em navegador com interface não verificado manualmente (headless sem visualizador). |
 | 2026-11-06 | 7 (complemento) | SPEC APPROVED → DONE | `docs/specs/046-doctor-medical-alerts.md`, `a19848c` | Prontuário médico retorna `alerts` ordenados por severidade na transação autorizada/auditada e exibe o card `Alertas médicos` após a identificação, com estado vazio. RED backend 1 falha e frontend 2 falhas → GREEN; 337 testes backend com MySQL real, 367 unitários, 61 E2E e build aprovados. Branch `feat/document-open-doctor-alerts`, sem push. |
 | 2026-11-30 | 16 | PLANNED → IN PROGRESS | Railway (deploy inicial informado pelo usuário) | A plataforma está escolhida e o deploy inicial já existe. Atualizar spec `050` com configuração/custos e verificar critérios de produção; Step 14 segue pendente e OCR continua posterior. |
+| 2026-11-30 | 12 | PLANNED → SPEC REVIEW | `docs/specs/021-health-document-ocr.md` (branch `feat/step-12-ocr`) | Spec alinhada à conclusão do Step 11 e detalhada para OCR assíncrono, revisão explícita, observações quantitativas, privacidade e compatibilidade operacional com Railway. |
+| 2026-11-30 | 12 | SPEC REVIEW → SPEC APPROVED | `docs/specs/021-health-document-ocr.md` | Aprovados modelo quantitativo, limiar 0.90, Tesseract local `por+eng` e retenção após remoção. |
+| 2026-12-01 | 12 | SPEC APPROVED → IN PROGRESS → DONE | `f563bb3`, `e04f14b`, `101ad09` (branch `feat/step-12-ocr`) | OCR assíncrono, revisão/confirmar, histórico e limpeza de dados implementados. Validações: pytest 272/78 skipped, integração MySQL 2, Vitest 370, Playwright 2 e build frontend/Railway; lint local indisponível por ESLint global antigo. |
