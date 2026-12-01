@@ -203,11 +203,16 @@
   text-decoration: none;
 }
 
+.dus-landing-root .header-account-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .dus-landing-root .header-login-link {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  margin-right: 12px;
   color: var(--primary-dark);
   font-weight: 700;
   font-size: 0.95rem;
