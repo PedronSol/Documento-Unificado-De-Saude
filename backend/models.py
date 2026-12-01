@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from decimal import Decimal
 import re
 from typing import List, Literal, Optional
 
@@ -196,6 +197,99 @@ class DocumentSummary(BaseModel):
 
 class MedicalDocumentSummary(DocumentSummary):
     can_remove: bool
+
+
+class OCRExtraction(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    field_id: str = Field(min_length=1, max_length=64)
+    analyte: str = Field(min_length=1, max_length=120)
+    value: Decimal = Field(max_digits=14, decimal_places=4, allow_inf_nan=False)
+    unit: str = Field(min_length=1, max_length=40)
+    collected_on: Optional[date] = None
+    reference_range: Optional[str] = Field(default=None, max_length=120)
+    confidence: float = Field(ge=0, le=1)
+    reviewed: bool = False
+    original_value: Optional[Decimal] = None
+
+    @field_validator("analyte", "unit")
+    @classmethod
+    def normalize_required_text(cls, value: str) -> str:
+        normalized = " ".join(value.split())
+        if not normalized:
+            raise ValueError("Campo obrigatório.")
+        return normalized
+
+    @field_validator("reference_range")
+    @classmethod
+    def normalize_reference_range(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        normalized = " ".join(value.split())
+        return normalized or None
+
+    @property
+    def can_confirm(self) -> bool:
+        return self.confidence >= 0.90 or self.reviewed
+
+
+class OCRResultCorrection(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    field_id: str = Field(min_length=1, max_length=64)
+    analyte: str = Field(min_length=1, max_length=120)
+    value: Decimal = Field(max_digits=14, decimal_places=4, allow_inf_nan=False)
+    unit: str = Field(min_length=1, max_length=40)
+    collected_on: Optional[date] = None
+    reference_range: Optional[str] = Field(default=None, max_length=120)
+    reviewed: bool = True
+
+    @field_validator("analyte", "unit")
+    @classmethod
+    def normalize_required_text(cls, value: str) -> str:
+        normalized = " ".join(value.split())
+        if not normalized:
+            raise ValueError("Campo obrigatório.")
+        return normalized
+
+
+class HealthObservation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    observation_id: int
+    analyte: str
+    value: Decimal = Field(max_digits=14, decimal_places=4, allow_inf_nan=False)
+    unit: str
+    collected_on: Optional[date]
+    reference_range: Optional[str]
+    source_status: Literal["available", "removed"]
+
+
+class HealthObservationList(BaseModel):
+    items: List[HealthObservation]
+
+
+class OCRExtractionResponse(BaseModel):
+    document_id: int
+    status: Literal["uploaded", "processing", "needs_review", "confirmed", "failed"]
+    results: List[OCRExtraction] = Field(default_factory=list)
+
+
+class OCREnqueueResponse(BaseModel):
+    document_id: int
+    status: Literal["processing", "needs_review", "confirmed", "failed"]
+
+
+class OCRCorrectionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    results: List[OCRResultCorrection]
+
+
+class OCRConfirmationResponse(BaseModel):
+    document_id: int
+    status: Literal["confirmed"]
+    observations: List[HealthObservation]
 
 
 class UserIdentity(BaseModel):

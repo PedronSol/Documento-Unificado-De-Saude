@@ -6,7 +6,9 @@ from pathlib import Path
 from database_admin import AdminBootstrapError, create_admin, reset_database, seed_database
 from database_config import DatabaseSettings, create_database_engine
 from documents.cleanup import cleanup_removed_documents
+from documents.ocr import run_worker
 from documents.storage import LocalDocumentStorage
+from database import create_connection
 from migration_service import upgrade_database
 
 
@@ -20,12 +22,14 @@ def main(
     reset_use_case=reset_database,
     create_admin_use_case=create_admin,
     cleanup_documents_use_case=cleanup_removed_documents,
+    ocr_worker_use_case=run_worker,
+    connection_builder=create_connection,
     password_prompt=None,
 ) -> None:
     parser = argparse.ArgumentParser(description="Gerencia o banco de dados do DUS")
     parser.add_argument(
         "command",
-        choices=("migrate", "seed", "reset", "create-admin", "cleanup-documents"),
+        choices=("migrate", "seed", "reset", "create-admin", "cleanup-documents", "worker-ocr"),
     )
     parser.add_argument("path", nargs="?")
     parser.add_argument("--email")
@@ -37,6 +41,14 @@ def main(
 
     values = os.environ if environ is None else environ
     settings = DatabaseSettings.from_mapping(values)
+    if args.command == "worker-ocr":
+        ocr_worker_use_case(
+            lambda: connection_builder(settings),
+            LocalDocumentStorage(
+                Path(values.get("DOCUMENT_STORAGE_ROOT", ".data/documents"))
+            ),
+        )
+        return
     include_database = args.command != "reset"
     engine = engine_builder(settings, include_database=include_database)
 

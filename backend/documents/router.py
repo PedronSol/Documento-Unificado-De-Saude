@@ -16,11 +16,40 @@ from documents.operations import (
     remove_document,
     upload_document,
 )
-from models import DocumentSummary
+from documents.ocr import (
+    confirm_extraction,
+    correct_extraction,
+    enqueue_ocr,
+    list_health_observations,
+    read_extraction,
+)
+from models import (
+    DocumentSummary,
+    OCRConfirmationResponse,
+    OCRCorrectionRequest,
+    OCREnqueueResponse,
+    OCRExtractionResponse,
+    HealthObservationList,
+)
 from pagination import Page, PageRequest, page_request
 
 
 router = APIRouter(prefix="/me/documents")
+observations_router = APIRouter(prefix="/me")
+
+
+def require_own_adult(patient: dict = Depends(require_adult)) -> dict:
+    if patient.get("acting_guardian"):
+        raise HTTPException(status_code=403, detail="Somente o titular adulto pode revisar OCR.")
+    return patient
+
+
+@observations_router.get("/observations", response_model=HealthObservationList)
+def get_observations(
+    patient: dict = Depends(require_own_adult),
+    connection: Any = Depends(get_connection),
+):
+    return list_health_observations(connection, patient_id=patient["patient_id"])
 
 
 def get_document_storage(request: Request):
@@ -119,6 +148,54 @@ def delete_document(
         patient_id=patient["patient_id"],
         document_id=document_id,
         actor_user_id=patient["user_id"],
+    )
+
+
+@router.post("/{document_id}/extraction", response_model=OCREnqueueResponse, status_code=status.HTTP_202_ACCEPTED)
+def start_document_extraction(
+    document_id: int,
+    patient: dict = Depends(require_own_adult),
+    connection: Any = Depends(get_connection),
+):
+    return enqueue_ocr(
+        connection, document_id=document_id,
+        patient_id=patient["patient_id"], user_id=patient["user_id"],
+    )
+
+
+@router.get("/{document_id}/extraction", response_model=OCRExtractionResponse)
+def get_document_extraction(
+    document_id: int,
+    patient: dict = Depends(require_own_adult),
+    connection: Any = Depends(get_connection),
+):
+    return read_extraction(
+        connection, document_id=document_id, patient_id=patient["patient_id"],
+    )
+
+
+@router.put("/{document_id}/extraction", response_model=OCRExtractionResponse)
+def update_document_extraction(
+    document_id: int,
+    request_body: OCRCorrectionRequest,
+    patient: dict = Depends(require_own_adult),
+    connection: Any = Depends(get_connection),
+):
+    return correct_extraction(
+        connection, document_id=document_id, patient_id=patient["patient_id"],
+        user_id=patient["user_id"], corrections=request_body.results,
+    )
+
+
+@router.post("/{document_id}/confirm", response_model=OCRConfirmationResponse)
+def confirm_document_extraction(
+    document_id: int,
+    patient: dict = Depends(require_own_adult),
+    connection: Any = Depends(get_connection),
+):
+    return confirm_extraction(
+        connection, document_id=document_id, patient_id=patient["patient_id"],
+        user_id=patient["user_id"],
     )
 
 

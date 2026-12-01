@@ -482,6 +482,15 @@ async def test_removes_owned_document_logically_before_physical_cleanup(document
         "document",
         42,
     )
+    assert any(
+        "UPDATE ocr_jobs SET" in statement
+        and "draft_json = NULL" in statement
+        for statement, _parameters in connection.executed
+    )
+    assert any(
+        "UPDATE health_observations SET source_status = 'removed'" in statement
+        for statement, _parameters in connection.executed
+    )
     assert connection.commits == 2
 
 

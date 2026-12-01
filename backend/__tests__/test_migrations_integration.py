@@ -1,4 +1,5 @@
 import json
+from io import BytesIO
 import os
 import shutil
 from datetime import date
@@ -18,6 +19,17 @@ from database_admin import seed_database
 from database_config import DatabaseSettings, create_database_engine
 from migration_service import upgrade_database
 from markers.router import add_marker, delete_marker
+from documents.ocr import (
+    confirm_extraction,
+    correct_extraction,
+    enqueue_ocr,
+    list_health_observations,
+    process_next_job,
+    read_extraction,
+)
+from documents.operations import remove_document
+from documents.storage import LocalDocumentStorage
+from models import OCRResultCorrection
 from main import create_app
 from pagination import PageRequest
 from medical.router import (
@@ -153,7 +165,7 @@ def test_aplica_alembic_e_seed_em_mysql_real():
                 "SELECT COUNT(*) FROM patients"
             ).scalar_one()
 
-        assert revision == "0016"
+        assert revision == "0017"
         assert patient_count > 0
         assert user_counts["total"] == 7
         assert user_counts["unique_cpfs"] == 7
@@ -179,6 +191,115 @@ def test_aplica_alembic_e_seed_em_mysql_real():
         database_engine.dispose()
         with admin_engine.begin() as connection:
             connection.exec_driver_sql(f"DROP DATABASE IF EXISTS `{database_name}`")
+        admin_engine.dispose()
+
+
+@pytest.mark.skipif(
+    os.getenv("RUN_DB_INTEGRATION") != "1",
+    reason="Requer MySQL real com RUN_DB_INTEGRATION=1",
+)
+def test_ocr_assincrono_revisao_confirmacao_idempotencia_e_remocao(tmp_path):
+    database_name = f"dus_ocr_test_{uuid4().hex[:12]}"
+    settings = DatabaseSettings(
+        host=os.getenv("DB_HOST", "127.0.0.1"),
+        port=int(os.getenv("DB_PORT", "3307")),
+        user=os.getenv("DB_USER", "root"),
+        password=os.getenv("DB_PASSWORD", "root"),
+        database=database_name,
+    )
+    admin_engine = create_database_engine(settings, include_database=False)
+    with admin_engine.begin() as connection:
+        connection.exec_driver_sql(
+            f"CREATE DATABASE `{database_name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+        )
+    admin_engine.dispose()
+    engine = create_database_engine(settings)
+    connection = create_connection(settings)
+    storage = LocalDocumentStorage(tmp_path / "documents")
+    content = b"private lab report"
+    storage.publish(BytesIO(content), "ocr-test.pdf")
+    try:
+        upgrade_database(engine, PROJECT_ROOT / "db" / "alembic.ini")
+        seed_database(engine, PROJECT_ROOT / "db" / "seeds" / "development.sql", app_env="development")
+        with engine.begin() as db:
+            patient = db.exec_driver_sql(
+                "SELECT p.patient_id, p.user_id FROM patients p WHERE p.user_id IS NOT NULL LIMIT 1"
+            ).mappings().one()
+            db.exec_driver_sql(
+                """INSERT INTO documents (
+                   patient_id, titulo_documento, tipo_documento, original_filename,
+                   storage_key, media_type, size_bytes, sha256, status_documento,
+                   created_at, uploaded_by_user_id, uploader_role)
+                   VALUES (%s, 'Exame OCR', 'exam', 'exame.pdf', 'ocr-test.pdf',
+                           'application/pdf', %s, %s, 'uploaded', UTC_TIMESTAMP(6), %s, 'patient')""",
+                (patient["patient_id"], len(content), __import__("hashlib").sha256(content).hexdigest(), patient["user_id"]),
+            )
+            document_id = db.exec_driver_sql("SELECT LAST_INSERT_ID()").scalar_one()
+
+        assert enqueue_ocr(
+            connection, document_id=document_id,
+            patient_id=patient["patient_id"], user_id=patient["user_id"],
+        )["status"] == "processing"
+
+        class FakeEngine:
+            def extract(self, _content, _media_type):
+                return {
+                    "text": "Glicemia 98 mg/dL",
+                    "results": [{
+                        "field_id": "field-glicemia-1", "analyte": "Glicemia",
+                        "value": "98", "unit": "mg/dL", "confidence": 0.72,
+                        "reviewed": False, "original_value": "98",
+                        "collected_on": None, "reference_range": None,
+                    }],
+                }
+
+        assert process_next_job(connection, storage, FakeEngine()) is True
+        extraction = read_extraction(connection, document_id=document_id, patient_id=patient["patient_id"])
+        assert extraction["status"] == "needs_review"
+        assert extraction["results"][0]["confidence"] == 0.72
+        with pytest.raises(HTTPException) as low_confidence:
+            confirm_extraction(connection, document_id=document_id, patient_id=patient["patient_id"], user_id=patient["user_id"])
+        assert low_confidence.value.status_code == 422
+
+        corrected = correct_extraction(
+            connection,
+            document_id=document_id,
+            patient_id=patient["patient_id"],
+            user_id=patient["user_id"],
+            corrections=[OCRResultCorrection(
+                field_id="field-glicemia-1", analyte="Glicemia", value="98.5",
+                unit="mg/dL", reviewed=True,
+            )],
+        )
+        assert corrected["results"][0]["original_value"] == "98"
+        confirmed = confirm_extraction(connection, document_id=document_id, patient_id=patient["patient_id"], user_id=patient["user_id"])
+        repeated = confirm_extraction(connection, document_id=document_id, patient_id=patient["patient_id"], user_id=patient["user_id"])
+        assert confirmed["observations"][0]["observation_id"] == repeated["observations"][0]["observation_id"]
+        listed = list_health_observations(connection, patient_id=patient["patient_id"])
+        assert listed["items"][0]["value"] == confirmed["observations"][0]["value"]
+
+        response = remove_document(
+            connection, storage, patient_id=patient["patient_id"],
+            document_id=document_id, actor_user_id=patient["user_id"],
+        )
+        assert response.status_code == 204
+        with engine.connect() as db:
+            job = db.exec_driver_sql(
+                "SELECT status, extracted_text, draft_json FROM ocr_jobs WHERE document_id = %s",
+                (document_id,),
+            ).mappings().one()
+            observation = db.exec_driver_sql(
+                "SELECT source_status FROM health_observations WHERE source_document_id = %s",
+                (document_id,),
+            ).mappings().one()
+        assert job == {"status": "confirmed", "extracted_text": None, "draft_json": None}
+        assert observation["source_status"] == "removed"
+    finally:
+        connection.close()
+        engine.dispose()
+        admin_engine = create_database_engine(settings, include_database=False)
+        with admin_engine.begin() as db:
+            db.exec_driver_sql(f"DROP DATABASE IF EXISTS `{database_name}`")
         admin_engine.dispose()
 
 

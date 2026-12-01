@@ -5,7 +5,7 @@ from alerts.router import router as alerts_router
 from auth.router import router as auth_router
 from care.router import router as care_router
 from config import AppSettings
-from documents.router import router as documents_router
+from documents.router import observations_router, router as documents_router
 from documents.storage import LocalDocumentStorage
 from markers.router import router as markers_router
 from main import create_app
@@ -35,6 +35,11 @@ EXPECTED_API_ROUTES = {
     ("POST", "/me/documents"),
     ("GET", "/me/documents/{document_id}/file"),
     ("DELETE", "/me/documents/{document_id}"),
+    ("POST", "/me/documents/{document_id}/extraction"),
+    ("GET", "/me/documents/{document_id}/extraction"),
+    ("GET", "/me/observations"),
+    ("PUT", "/me/documents/{document_id}/extraction"),
+    ("POST", "/me/documents/{document_id}/confirm"),
     ("GET", "/me/markers"),
     ("POST", "/me/markers"),
     ("PUT", "/me/markers/{marker_id}"),
@@ -109,6 +114,7 @@ def test_domain_routers_own_the_current_routes():
             vaccines_router,
             alerts_router,
             documents_router,
+            observations_router,
             markers_router,
             medical_router,
             shares_router,
@@ -173,6 +179,9 @@ def test_domain_routers_own_the_current_routes():
         "/me/documents",
         "/me/documents/{document_id}/file",
         "/me/documents/{document_id}",
+        "/me/documents/{document_id}/extraction",
+        "/me/documents/{document_id}/confirm",
+        "/me/observations",
         "/me/markers",
         "/me/markers/{marker_id}",
         "/medical/patients",
