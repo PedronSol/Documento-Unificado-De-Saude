@@ -8,23 +8,36 @@
 .clinical-navigation-mobile-trigger {
   scroll-margin-top: calc(var(--ds-layout-sticky-header-height) + var(--ds-space-2));
   min-height: var(--ds-control-min-height);
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
   min-width: 0;
-  overflow: hidden;
   justify-content: flex-start;
-  border-color: var(--ds-color-border-strong);
+  gap: var(--ds-space-2);
+  border: 0;
   border-radius: var(--ds-radius-control);
-  background: var(--ds-color-surface);
+  background: transparent;
   color: var(--ds-color-text);
   font-family: var(--ds-font-interface);
+  font-size: var(--ds-font-size-lg);
+  font-weight: var(--ds-font-weight-semibold);
+  padding-inline: var(--ds-space-2);
 }
 
 .clinical-navigation-mobile-trigger span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-left: auto;
+  color: inherit;
+}
+
+.clinical-navigation-mobile-trigger:hover {
+  background: transparent;
   color: var(--ds-color-primary);
+}
+
+.clinical-navigation-mobile-trigger:focus-visible {
+  outline: 2px solid var(--ds-color-focus);
+  outline-offset: var(--ds-space-1);
 }
 
 .clinical-navigation-tabs {
@@ -54,6 +67,14 @@
   background: var(--ds-color-overlay);
 }
 
+.clinical-navigation-overlay[data-state="open"] {
+  animation: clinical-overlay-in var(--ds-motion-normal) var(--ds-ease-standard) both;
+}
+
+.clinical-navigation-overlay[data-state="closed"] {
+  animation: clinical-overlay-out var(--ds-motion-normal) var(--ds-ease-standard) both;
+}
+
 .clinical-navigation-drawer {
   position: fixed;
   inset: 0 auto 0 0;
@@ -64,6 +85,39 @@
   box-shadow: var(--ds-shadow-raised);
   padding: var(--ds-space-4);
   font-family: var(--ds-font-interface);
+}
+
+.clinical-navigation-drawer[data-state="open"] {
+  animation: clinical-drawer-in var(--ds-motion-normal) var(--ds-ease-standard) both;
+}
+
+.clinical-navigation-drawer[data-state="closed"] {
+  animation: clinical-drawer-out var(--ds-motion-normal) var(--ds-ease-standard) both;
+}
+
+@keyframes clinical-drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes clinical-drawer-out {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+@keyframes clinical-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes clinical-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clinical-navigation-drawer,
+  .clinical-navigation-overlay { animation: none !important; }
 }
 
 .clinical-navigation-drawer-header {

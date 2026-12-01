@@ -45,6 +45,7 @@ Exemplo: `001-database-migrations.md`.
 | `045-document-inline-opening.md` | Abertura direta de documentos digitais | IMPLEMENTED |
 | `046-doctor-medical-alerts.md` | Alertas médicos no prontuário do médico | IMPLEMENTED |
 | `047-patient-navigation-and-consultations.md` | Navegação clínica, consistência visual e registro de consultas | IMPLEMENTED |
+| `048-mobile-clinical-drawer-fixes.md` | Ajustes de abertura do drawer clínico no móvel | DONE |
 
 ## Template
 

@@ -24,11 +24,11 @@ test('mobile navega entre seções pelo drawer', async ({ page }) => {
   await page.goto('/patient');
   await expect(page.getByRole('heading', { name: 'Carlos' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'O que é compartilhado' })).toBeVisible();
-  await page.getByRole('button', { name: 'Seções da saúde' }).click();
+  await page.getByRole('button', { name: 'Abrir seções: Compartilhamento' }).click();
   await page.getByRole('button', { name: 'Vacinas', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Histórico de Vacinação' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Compartilhar resumo' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Seções da saúde' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Abrir seções: Vacinas' })).toBeFocused();
   const edit = await page.getByRole('button', { name: 'Editar Vacina de teste' }).boundingBox();
   expect(edit?.width).toBeGreaterThanOrEqual(44);
   expect(edit?.height).toBeGreaterThanOrEqual(44);
@@ -61,18 +61,18 @@ test('médico navega pelo prontuário no drawer mobile', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto('/medical/patients/10');
   await expect(page.getByRole('heading', { name: 'Carlos Silva' })).toBeVisible();
-  await page.getByRole('button', { name: 'Seções do prontuário' }).click();
+  await page.getByRole('button', { name: 'Abrir seções: Alertas médicos' }).click();
   await page.getByRole('button', { name: 'Vacinação' }).click();
   await expect(page.getByRole('heading', { name: 'Vacinação' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Alertas médicos' })).toHaveCount(0);
   await expect(page.locator('.medical-vaccine-grid [data-slot="card"]')).toHaveCount(1);
   await expect(page.locator('.medical-vaccine-grid [data-slot="badge"]')).toContainText('Aplicada');
   await expect(page.locator('.medical-vaccine-grid [data-slot="badge"] svg')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Seções do prontuário' }).click();
+  await page.getByRole('button', { name: 'Abrir seções: Vacinação' }).click();
   await page.getByRole('button', { name: 'Consultas', exact: true }).click();
   const formStart = await page.getByRole('heading', { name: 'Registrar consulta' }).boundingBox();
   expect(formStart?.y).toBeLessThan(500);
-  await expect(page.getByRole('button', { name: 'Seções do prontuário' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Abrir seções: Consultas' })).toBeFocused();
 });
 
 test('desktop usa tabs para escolher seção', async ({ page }) => {
@@ -97,7 +97,7 @@ test('coleção longa mantém rolagem interna no celular e desktop', async ({ pa
     await page.setViewportSize({ width, height: 780 });
     await page.goto('/patient');
     if (width === 320) {
-      await page.getByRole('button', { name: 'Seções da saúde' }).click();
+      await page.getByRole('button', { name: 'Abrir seções: Compartilhamento' }).click();
       await page.getByRole('button', { name: 'Vacinas', exact: true }).click();
     } else {
       await page.getByRole('tab', { name: 'Vacinas', exact: true }).click();
@@ -117,11 +117,11 @@ test.describe('navegação touch', () => {
   test.use({ hasTouch: true, viewport: { width: 768, height: 900 } });
   test('mantém o drawer mesmo com espaço para tabs', async ({ page }) => {
     await page.goto('/patient');
-    await expect(page.getByRole('button', { name: 'Seções da saúde' })).toBeVisible();
-    await page.getByRole('button', { name: 'Seções da saúde' }).click();
+    await expect(page.getByRole('button', { name: 'Abrir seções: Compartilhamento' })).toBeVisible();
+    await page.getByRole('button', { name: 'Abrir seções: Compartilhamento' }).click();
     await expect(page.getByRole('dialog', { name: 'Seções da saúde' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: 'Seções da saúde' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Abrir seções: Compartilhamento' })).toBeFocused();
   });
 });
 

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import RefreshCw from "lucide-react/dist/esm/icons/refresh-cw";
 
 import { AccountMenu } from "@/components/shell/account-menu";
 import { ContextSwitcher } from "@/components/shell/context-switcher";
+import { ClinicalDrawerContext } from "@/components/ui/clinical-drawer-context";
 import { apiFetch } from "@/lib/api";
 import { contextKeyForPath, listContexts } from "@/lib/areas";
 import { useSessionStore } from "@/stores/session-store";
@@ -45,6 +46,12 @@ export function AuthenticatedShell({ children, onUnauthenticated = redirectToLog
   const loadIdentity = useSessionStore((state) => state.loadIdentity);
   const expireSession = useSessionStore((state) => state.expireSession);
   const setActingPatient = useSessionStore((state) => state.setActingPatient);
+  const [drawerOpener, setDrawerOpener] = useState(null);
+
+  const registerClinicalDrawer = useCallback((opener) => {
+    setDrawerOpener(() => opener);
+    return () => setDrawerOpener((current) => current === opener ? null : current);
+  }, []);
 
   useEffect(() => {
     loadIdentity();
@@ -78,16 +85,29 @@ export function AuthenticatedShell({ children, onUnauthenticated = redirectToLog
   }
 
   return (
+    <ClinicalDrawerContext.Provider value={registerClinicalDrawer}>
     <div
       className={contexts.length > 1
         ? "authenticated-shell has-context-dock"
         : "authenticated-shell"}
     >
       <header className="identity-bar">
-        <a href="/home" className="identity-brand" aria-label="Documento Unificado de Saúde">
-          <span aria-hidden="true">D</span>
-          <strong>DUS</strong>
-        </a>
+        <div className={drawerOpener ? "identity-brand has-clinical-drawer" : "identity-brand"}>
+          {drawerOpener ? (
+            <button
+              className="identity-brand-drawer-trigger"
+              type="button"
+              aria-label="Abrir menu de seções pelo DUS"
+              onClick={(event) => drawerOpener(event.currentTarget)}
+            >
+              <span aria-hidden="true">D</span>
+            </button>
+          ) : null}
+          <a href="/home" className="identity-brand-home" aria-label="Documento Unificado de Saúde">
+            <span aria-hidden="true">D</span>
+            <strong>DUS</strong>
+          </a>
+        </div>
 
         {contexts.length === 1 ? (
           <p className="single-context">{contexts[0].label}</p>
@@ -116,6 +136,7 @@ export function AuthenticatedShell({ children, onUnauthenticated = redirectToLog
 
       {children}
     </div>
+    </ClinicalDrawerContext.Provider>
   );
 }
 

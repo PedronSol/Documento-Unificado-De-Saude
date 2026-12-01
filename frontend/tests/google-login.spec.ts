@@ -27,7 +27,7 @@ test.describe("Login com Google", () => {
         authenticated = true;
         return route.fulfill({ json: { user: USER } });
       });
-      await page.goto("/");
+      await page.goto("/login");
       const google = page.getByRole("button", { name: "Continuar com Google" });
       await expect(google).toBeVisible();
       await expect(page.getByLabel("E-mail")).toHaveValue("");
@@ -53,7 +53,7 @@ test.describe("Login com Google", () => {
       authenticated = true;
       return route.fulfill({ json: { user: USER } });
     });
-    await page.goto("/");
+    await page.goto("/login");
     await expect(page.getByText("Olá, Carlos")).toBeVisible();
     await page.getByRole("button", { name: "Continuar com Google" }).click();
     await expect(page).toHaveURL("/home");
@@ -61,10 +61,10 @@ test.describe("Login com Google", () => {
 
   test("orienta cadastro ou vínculo sem entrar quando precisa de onboarding", async ({ page }) => {
     await page.route("**/auth/google", (route) => route.fulfill({ json: { status: "onboarding_required" } }));
-    await page.goto("/");
+    await page.goto("/login");
     await page.getByRole("button", { name: "Continuar com Google" }).click();
     await expect(page.locator(".access-form").getByRole("alert")).toContainText("configurações");
-    await expect(page).toHaveURL("/");
+    await expect(page).toHaveURL("/login");
     const register = page.getByRole("link", { name: "Criar conta de paciente" });
     await expect(register).toHaveAttribute("href", "/register");
     expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length })))
@@ -81,7 +81,7 @@ test.describe("Login com Google", () => {
       authenticated = attempts > 1;
       return route.fulfill({ status: attempts === 1 ? 503 : 200, json: { user: USER } });
     });
-    await page.goto("/");
+    await page.goto("/login");
     await page.getByLabel("E-mail").fill("ana@example.com");
     await page.getByLabel("Senha", { exact: true }).fill("senha-local");
     const google = page.getByRole("button", { name: "Continuar com Google" });
