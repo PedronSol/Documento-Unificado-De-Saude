@@ -65,6 +65,20 @@ def test_upgrade_injeta_conexao_no_alembic(tmp_path):
     }
 
 
+def test_migration_0017_cria_jobs_ocr_e_observacoes_clinicas():
+    migration_path = (
+        PROJECT_ROOT / "db" / "migrations" / "versions" / "0017_health_document_ocr.py"
+    )
+    assert migration_path.exists(), "migration 0017 do Step 12 ainda não existe"
+
+    spec = importlib.util.spec_from_file_location("health_document_ocr", migration_path)
+    migration = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(migration)
+
+    assert migration.revision == "0017"
+    assert migration.down_revision == "0016"
+
+
 def test_cli_injeta_engine_e_caso_de_uso_de_migration(tmp_path):
     config_path = tmp_path / "alembic.ini"
     engine = FakeEngine()
@@ -114,6 +128,25 @@ def test_cli_injeta_armazenamento_no_cleanup_de_documentos(tmp_path):
 
     assert received == {
         "engine": engine,
+        "storage_root": (tmp_path / "documents").resolve(),
+    }
+
+
+def test_cli_inicia_worker_ocr_com_conexao_e_armazenamento_injetados(tmp_path):
+    received = {}
+    def worker_use_case(connection_factory, storage):
+        received["connection"] = connection_factory()
+        received["storage_root"] = storage.root
+
+    database_tasks.main(
+        ["worker-ocr"],
+        environ={"DB_NAME": "health_test", "DOCUMENT_STORAGE_ROOT": str(tmp_path / "documents")},
+        ocr_worker_use_case=worker_use_case,
+        connection_builder=lambda received_settings: ("connection", received_settings.database),
+    )
+
+    assert received == {
+        "connection": ("connection", "health_test"),
         "storage_root": (tmp_path / "documents").resolve(),
     }
 

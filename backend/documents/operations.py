@@ -218,6 +218,18 @@ def remove_document(
                     before_snapshot=before,
                     after_snapshot={**before, "status": "removed"},
                 )
+                cursor.execute(
+                    """UPDATE ocr_jobs SET
+                       status = IF(status = 'confirmed', 'confirmed', 'cancelled'),
+                       extracted_text = NULL, draft_json = NULL, error_code = NULL,
+                       updated_at = UTC_TIMESTAMP(6) WHERE document_id = %s""",
+                    (document_id,),
+                )
+                cursor.execute(
+                    """UPDATE health_observations SET source_status = 'removed'
+                       WHERE source_document_id = %s""",
+                    (document_id,),
+                )
     except HTTPException:
         raise
     except mysql.connector.Error as error:

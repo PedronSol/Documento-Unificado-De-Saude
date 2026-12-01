@@ -1,5 +1,7 @@
 from functools import partial
 import os
+from contextlib import asynccontextmanager
+from threading import Event, Thread
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,7 +13,8 @@ from auth.router import router as auth_router
 from care.router import router as care_router
 from config import AppSettings
 from database import ConnectionFactory, create_connection
-from documents.router import router as documents_router
+from documents.router import observations_router, router as documents_router
+from documents.ocr import run_worker
 from documents.storage import DocumentStorage, LocalDocumentStorage
 from markers.router import router as markers_router
 from medical.router import router as medical_router
@@ -25,6 +28,7 @@ def create_app(
     connection_factory: ConnectionFactory | None = None,
     google_identity_verifier: GoogleIdentityVerifier | None = None,
     document_storage: DocumentStorage | None = None,
+    start_ocr_worker: bool = False,
 ) -> FastAPI:
     settings = settings or AppSettings.from_mapping(os.environ)
     connection_factory = connection_factory or partial(
@@ -32,7 +36,27 @@ def create_app(
         settings.database,
     )
 
-    application = FastAPI(title="Documento Unificado de Saúde")
+    @asynccontextmanager
+    async def lifespan(_application):
+        if not start_ocr_worker:
+            yield
+            return
+        stop_event = Event()
+        worker = Thread(
+            target=run_worker,
+            args=(connection_factory, application.state.document_storage),
+            kwargs={"stop_event": stop_event},
+            name="health-document-ocr",
+            daemon=True,
+        )
+        worker.start()
+        try:
+            yield
+        finally:
+            stop_event.set()
+            worker.join(timeout=5)
+
+    application = FastAPI(title="Documento Unificado de Saúde", lifespan=lifespan)
     application.state.settings = settings
     application.state.connection_factory = connection_factory
     application.state.document_storage = (
@@ -66,10 +90,11 @@ def create_app(
     application.include_router(vaccines_router)
     application.include_router(alerts_router)
     application.include_router(documents_router)
+    application.include_router(observations_router)
     application.include_router(markers_router)
     application.include_router(medical_router)
     application.include_router(shares_router)
     return application
 
 
-app = create_app()
+app = create_app(start_ocr_worker=True)

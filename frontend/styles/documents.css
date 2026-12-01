@@ -124,6 +124,168 @@
   border-radius: var(--ds-radius-pill);
 }
 
+.ocr-review {
+  grid-column: 2 / -1;
+  min-width: 0;
+}
+
+.health-observations-section {
+  gap: var(--ds-space-4);
+}
+
+.health-observations-empty {
+  margin: 0;
+  padding: var(--ds-space-4);
+  color: var(--ds-color-text-muted);
+  background: var(--ds-color-surface-muted);
+  border-radius: var(--ds-radius-control);
+}
+
+.health-observations-list {
+  display: grid;
+  gap: var(--ds-space-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.health-observations-list > li {
+  min-width: 0;
+  padding: var(--ds-space-4);
+  background: var(--ds-color-surface-muted);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-control);
+}
+
+.health-observations-list h3,
+.health-observations-list p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.health-observations-list p + p {
+  margin-top: var(--ds-space-1);
+}
+
+.health-observation-value {
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-lg);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.health-observation-source {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+
+.ocr-review-trigger,
+.ocr-review-actions button {
+  min-height: var(--ds-control-min-height);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  color: var(--ds-color-primary);
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-primary-border);
+  border-radius: var(--ds-radius-control);
+  cursor: pointer;
+}
+
+.ocr-review-panel {
+  display: grid;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4);
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-control);
+}
+
+.ocr-review-panel h3,
+.ocr-review-panel p {
+  margin: 0;
+}
+
+.ocr-review-panel p {
+  color: var(--ds-color-text-muted);
+}
+
+.ocr-result {
+  display: grid;
+  gap: var(--ds-space-3);
+  min-width: 0;
+  padding: var(--ds-space-3);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-control);
+}
+
+.ocr-result legend {
+  padding: 0 var(--ds-space-1);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.ocr-result-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-3);
+}
+
+.ocr-result-fields label,
+.ocr-review-check {
+  display: grid;
+  gap: var(--ds-space-1);
+  overflow-wrap: anywhere;
+}
+
+.ocr-result-fields input {
+  width: 100%;
+  min-height: var(--ds-control-min-height);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  color: var(--ds-color-text);
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border-strong);
+  border-radius: var(--ds-radius-control);
+}
+
+.ocr-review-check {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  min-height: var(--ds-control-min-height);
+}
+
+.ocr-review-check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--ds-color-primary);
+}
+
+.ocr-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+}
+
+.ocr-review-actions button:last-child {
+  color: var(--ds-color-on-primary);
+  background: var(--ds-color-primary);
+}
+
+.ocr-review-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.ocr-review-trigger:focus-visible,
+.ocr-review-actions button:focus-visible,
+.ocr-result-fields input:focus-visible,
+.ocr-review-check input:focus-visible {
+  outline: 2px solid var(--ds-color-focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 40rem) {
+  .ocr-result-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .document-actions {
   display: flex;
   grid-column: 3;
