@@ -39,4 +39,5 @@ Entregar a spec `docs/specs/047-public-landing-page.md` na worktree
 - Implementação: concluída.
 - RED/GREEN/REFACTOR: registrados na spec.
 - Verificação: unitários, E2E e build aprovados.
-- Commit/PR: pendente de commit da worktree.
+- Commits: `1f9d027` (spec e plano), `821a447` (implementação e testes).
+- PR: [#19 — feat(frontend): add public DUS landing page](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/19), aberto contra `develop`.

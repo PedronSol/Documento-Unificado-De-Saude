@@ -2,7 +2,7 @@
 
 ## Status
 
-DONE — aprovada em 2026-12-01 e implementada na worktree `dus-landing-page`.
+DONE — aprovada em 2026-12-01; implementação em `codex/public-landing-page-dus`, [PR #19](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/19).
 
 ## Contexto e problema
 
