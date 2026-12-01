@@ -1,3 +1,4 @@
+import { openSection } from "./e2e-support/sections";
 import { expect, test, type Page } from "@playwright/test";
 
 
@@ -70,6 +71,7 @@ for (const viewport of [{ width: 320, height: 800 }, { width: 1280, height: 900 
     const requests = await mockPaginatedApi(page);
     await page.setViewportSize(viewport);
     await page.goto("/patient");
+    await openSection(page, "Vacinas");
 
     const section = page.locator("section", { has: page.getByRole("heading", { name: "Histórico de Vacinação" }) });
     await expect(section.getByText("Vacina 20")).toBeVisible();

@@ -196,69 +196,75 @@ export function PatientRegistration({
       {method === "local" ? (
         <form className="access-form registration-form" onSubmit={submitLocal}>
           <RequiredFieldsNote />
-          <RegistrationField
-            id="registration-email"
-            label="E-mail"
-            type="email"
-            autoComplete="email"
-            value={localForm.email}
-            onChange={updateLocal("email")}
-            placeholder="nome@exemplo.com"
-            disabled={isLoading}
-          />
-          <RegistrationField
-            id="registration-display-name"
-            label="Nome completo"
-            autoComplete="name"
-            value={localForm.displayName}
-            onChange={updateLocal("displayName")}
-            placeholder="Seu nome civil"
-            disabled={isLoading}
-            maxLength={100}
-          />
-          <RegistrationField
-            id="registration-preferred-name"
-            label="Como prefere ser chamado"
-            autoComplete="nickname"
-            value={localForm.preferredName}
-            onChange={updateLocal("preferredName")}
-            placeholder="Nome usado no cuidado"
-            disabled={isLoading}
-            maxLength={20}
-          />
-          <div className="registration-row">
-            <CpfField
-              id="registration-cpf"
-              value={localForm.cpf}
-              onValueChange={(value) => setLocalValue("cpf", value)}
+          <fieldset className="registration-group">
+            <legend>Seus dados</legend>
+            <RegistrationField
+              id="registration-display-name"
+              label="Nome completo"
+              autoComplete="name"
+              value={localForm.displayName}
+              onChange={updateLocal("displayName")}
+              placeholder="Seu nome civil"
               disabled={isLoading}
+              maxLength={100}
             />
             <RegistrationField
-              id="registration-birth-date"
-              label="Data de nascimento"
-              type="date"
-              autoComplete="bday"
-              value={localForm.birthDate}
-              onChange={updateLocal("birthDate")}
+              id="registration-preferred-name"
+              label="Como prefere ser chamado"
+              autoComplete="nickname"
+              value={localForm.preferredName}
+              onChange={updateLocal("preferredName")}
+              placeholder="Nome usado no cuidado"
+              disabled={isLoading}
+              maxLength={20}
+            />
+            <div className="registration-row">
+              <CpfField
+                id="registration-cpf"
+                value={localForm.cpf}
+                onValueChange={(value) => setLocalValue("cpf", value)}
+                disabled={isLoading}
+              />
+              <RegistrationField
+                id="registration-birth-date"
+                label="Data de nascimento"
+                type="date"
+                autoComplete="bday"
+                value={localForm.birthDate}
+                onChange={updateLocal("birthDate")}
+                disabled={isLoading}
+              />
+            </div>
+          </fieldset>
+          <fieldset className="registration-group">
+            <legend>Dados de acesso</legend>
+            <RegistrationField
+              id="registration-email"
+              label="E-mail"
+              type="email"
+              autoComplete="email"
+              value={localForm.email}
+              onChange={updateLocal("email")}
+              placeholder="nome@exemplo.com"
               disabled={isLoading}
             />
-          </div>
-          <PasswordField
-            id="registration-password"
-            label="Crie uma senha"
-            value={localForm.password}
-            onChange={(event) => {
-              passwordConfirmation.clearMismatch();
-              setLocalValue("password", event.target.value);
-            }}
-            placeholder="Mínimo de 8 caracteres"
-            disabled={isLoading}
-          />
-          <PasswordField
-            id="registration-password-confirmation"
-            {...passwordConfirmation.fieldProps}
-            disabled={isLoading}
-          />
+            <PasswordField
+              id="registration-password"
+              label="Crie uma senha"
+              value={localForm.password}
+              onChange={(event) => {
+                passwordConfirmation.clearMismatch();
+                setLocalValue("password", event.target.value);
+              }}
+              placeholder="Mínimo de 8 caracteres"
+              disabled={isLoading}
+            />
+            <PasswordField
+              id="registration-password-confirmation"
+              {...passwordConfirmation.fieldProps}
+              disabled={isLoading}
+            />
+          </fieldset>
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <Button className="registration-submit" size="lg" disabled={isLoading}>
             {isLoading ? "Criando conta…" : "Criar minha conta"}

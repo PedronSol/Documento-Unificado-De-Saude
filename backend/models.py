@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 import re
 from typing import List, Literal, Optional
 
@@ -384,6 +384,37 @@ class MedicalRecordResponse(BaseModel):
     vaccines: List[VaccineResponse]
     markers: MedicalMarkerTimeline
     alerts: List[AlertResponse]
+
+
+class ConsultationCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    occurred_at: datetime
+    chief_complaint: str = Field(min_length=1, max_length=4000)
+    assessment: str = Field(min_length=1, max_length=4000)
+    conduct: str = Field(min_length=1, max_length=4000)
+    follow_up_plan: str = Field(min_length=1, max_length=4000)
+
+    @field_validator("chief_complaint", "assessment", "conduct", "follow_up_plan", mode="before")
+    @classmethod
+    def strip_consultation_text(cls, value: str) -> str:
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("occurred_at")
+    @classmethod
+    def validate_occurred_at(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("Informe data e hora com fuso horário.")
+        if value > datetime.now(timezone.utc):
+            raise ValueError("A consulta não pode ocorrer no futuro.")
+        return value.astimezone(timezone.utc)
+
+
+class ConsultationResponse(ConsultationCreate):
+    consultation_id: int
+    patient_id: int
+    doctor_user_id: int
+    doctor_name: str
 
 
 class DependentProfile(BaseModel):

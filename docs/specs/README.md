@@ -43,6 +43,7 @@ Exemplo: `001-database-migrations.md`.
 | `044-google-login-entry.md` | Acesso com Google diretamente na tela de login | IMPLEMENTED |
 | `045-document-inline-opening.md` | Abertura direta de documentos digitais | IMPLEMENTED |
 | `046-doctor-medical-alerts.md` | Alertas médicos no prontuário do médico | IMPLEMENTED |
+| `047-patient-navigation-and-consultations.md` | Navegação clínica, consistência visual e registro de consultas | IMPLEMENTED |
 
 ## Template
 

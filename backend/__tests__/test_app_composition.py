@@ -183,6 +183,7 @@ def test_domain_routers_own_the_current_routes():
         "/medical/patients/{patient_id}/blood-type",
         "/medical/patients/{patient_id}/markers",
         "/medical/patients/{patient_id}/markers/{marker_id}",
+        "/medical/patients/{patient_id}/consultations",
         "/me/shares",
         "/me/shares/active",
         "/me/shares/{share_id}",

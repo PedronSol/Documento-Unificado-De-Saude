@@ -1,3 +1,4 @@
+import { openSection } from "./e2e-support/sections";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { fulfillPaged } from "./e2e-support/paged";
 
@@ -142,6 +143,7 @@ test.describe("Vínculo direto médico–paciente", () => {
 
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto("/home");
+    await openSection(page, "Equipes e responsáveis");
     const accept = page.getByRole("button", {
       name: "Aceitar solicitação de Dr. Marcos Nunes",
     });
@@ -297,6 +299,7 @@ test.describe("Responsável legal", () => {
       await dependentContext.click();
       await expect(page).toHaveURL("/patient/dependents/41");
       await expect(page.getByRole("heading", { name: "Lia", exact: true })).toBeVisible();
+      await openSection(page, "Marcadores");
       await expect(page.getByText("Amendoim")).toBeVisible();
       await expect(dependentContext).toHaveAttribute("aria-current", "page");
       const banner = page.getByRole("region", { name: "Você está vendo a saúde de Lia" });
@@ -381,6 +384,7 @@ test.describe("Responsável legal", () => {
     for (const viewport of [{ width: 320, height: 800 }, { width: 1440, height: 900 }]) {
       await page.setViewportSize(viewport);
       await page.goto("/patient");
+      await openSection(page, "Equipes e responsáveis");
       await page.getByRole("link", { name: "Meus dependentes" }).click();
       await expect(page).toHaveURL("/patient/dependents");
       const list = page.getByRole("list", { name: "Meus dependentes" });
@@ -526,6 +530,7 @@ test.describe("Transferência e desvínculo", () => {
       released = false;
       await page.setViewportSize(viewport);
       await page.goto("/home");
+      await openSection(page, "Equipes e responsáveis");
       const transfer = page.getByRole("button", { name: "Gerar acesso para Ana" });
       await expect(transfer).toBeVisible();
       await transfer.click();

@@ -4,6 +4,9 @@ import Link from "next/link";
 import ArrowLeft from "lucide-react/dist/esm/icons/arrow-left";
 import ShieldCheck from "lucide-react/dist/esm/icons/shield-check";
 import Syringe from "lucide-react/dist/esm/icons/syringe";
+import Check from "lucide-react/dist/esm/icons/check";
+import Clock3 from "lucide-react/dist/esm/icons/clock-3";
+import CircleAlert from "lucide-react/dist/esm/icons/circle-alert";
 
 import { MedicalAlerts } from "@/components/alerts/medical-alerts";
 import { DigitalDocuments } from "@/components/documents/digital-documents";
@@ -12,6 +15,10 @@ import { UserAvatar } from "@/components/identity/user-avatar";
 import { MedicalBloodType } from "@/components/medical/medical-blood-type";
 import { formatDate, HEALTH_STATUS } from "@/components/medical/medical-format";
 import { ProvisionalActions } from "@/components/medical/provisional-actions";
+import { ConsultationHistory } from "@/components/medical/consultation-history";
+import { ClinicalSectionNavigation } from "@/components/ui/clinical-section-navigation";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { usePaginatedList } from "@/hooks/use-paginated-list";
 import { parsePatientId } from "@/lib/areas";
@@ -69,7 +76,8 @@ function MedicalRecord({
         </dl>
       </section>
 
-      <section className="medical-alerts-section" aria-labelledby="medical-alerts-title">
+      <ClinicalSectionNavigation label="Seções do prontuário" sections={[
+        { id: "alerts", label: "Alertas médicos", scrollable: true, content: <section className="medical-alerts-section" aria-labelledby="medical-alerts-title">
         <header>
           <div>
             <p className="eyebrow">Segurança clínica</p>
@@ -82,17 +90,17 @@ function MedicalRecord({
           withHeader={false}
           emptyText="Nenhum alerta médico registrado."
         />
-      </section>
+      </section> },
 
-      {patient.account_status === "provisional" ? (
+        ...(patient.account_status === "provisional" ? [{ id: "registration", label: "Cadastro", content: (
         <ProvisionalActions
           patient={patient}
           onPatientUpdated={onPatientUpdated}
           onUnauthenticated={onUnauthenticated}
         />
-      ) : null}
+        ) }] : []),
 
-      <section className="medical-vaccine-section" aria-labelledby="medical-vaccines-title">
+        { id: "vaccines", label: "Vacinação", scrollable: true, content: <section className="medical-vaccine-section" aria-labelledby="medical-vaccines-title">
         <header>
           <div>
             <p className="eyebrow">Linha do tempo preventiva</p>
@@ -108,31 +116,37 @@ function MedicalRecord({
         ) : (
           <div className="medical-vaccine-grid">
             {record.vaccines.map((vaccine) => (
-              <article key={vaccine.vaccine_id}>
+              <Card key={vaccine.vaccine_id} role="article">
                 <Syringe aria-hidden="true" size={18} />
                 <div>
                   <h3>{vaccine.name}</h3>
                   <p>{vaccine.dose}</p>
+                  <Badge className="medical-vaccine-status" data-status={vaccine.status}>
+                    {vaccine.status === "applied" ? <Check aria-hidden="true" size={14} />
+                      : vaccine.status === "pending" ? <Clock3 aria-hidden="true" size={14} />
+                        : <CircleAlert aria-hidden="true" size={14} />}
+                    {{ applied: "Aplicada", pending: "Pendente", overdue: "Atrasada" }[vaccine.status]}
+                  </Badge>
                 </div>
                 <time dateTime={vaccine.administered_on || undefined}>
                   {formatDate(vaccine.administered_on)}
                 </time>
-              </article>
+              </Card>
             ))}
           </div>
         )}
-      </section>
+      </section> },
 
-      <DigitalDocuments
+        { id: "documents", label: "Documentos", scrollable: true, content: <DigitalDocuments
         basePath={`/medical/patients/${patient.patient_id}/documents`}
         list={documents}
         viewer="doctor"
         retryLabel="Tentar novamente"
         loadingText="Carregando documentos autorizados…"
         onUnauthenticated={onUnauthenticated}
-      />
+      /> },
 
-      <HealthMarkers
+        { id: "markers", label: "Marcadores", scrollable: true, content: <HealthMarkers
         key={patient.patient_id}
         basePath={`/medical/patients/${patient.patient_id}/markers`}
         initialActive={record.markers.active}
@@ -140,7 +154,12 @@ function MedicalRecord({
         isAdult={patient.age >= 18}
         onUnauthenticated={onUnauthenticated}
         variant="medical"
-      />
+      /> },
+        { id: "consultations", label: "Consultas", content: <ConsultationHistory
+          patientId={patient.patient_id}
+          onUnauthenticated={onUnauthenticated}
+        /> },
+      ]} />
     </div>
   );
 }

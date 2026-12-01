@@ -7,6 +7,7 @@ import { BloodTypeFact } from "@/components/patient/blood-type-fact";
 import { CareInvitations } from "@/components/patient/care-invitations";
 import { HealthSharing } from "@/components/patient/health-sharing";
 import { VaccinationHistory } from "@/components/vaccines/vaccination-history";
+import { ClinicalSectionNavigation } from "@/components/ui/clinical-section-navigation";
 
 
 // Composes the patient's feature sections; each one loads its own resource.
@@ -39,30 +40,30 @@ export default function PatientDashboard({
         </dl>
       </section>
 
-      <div className="patient-sections">
-        <HealthSharing
+      <ClinicalSectionNavigation sections={[
+        { id: "sharing", label: "Compartilhamento", content: <HealthSharing
+          isAdult={profile.is_adult}
+          onUnauthenticated={onUnauthenticated}
+        /> },
+        { id: "care", label: "Equipes e responsáveis", content: <div className="patient-sections"><CareInvitations
           isAdult={profile.is_adult}
           onUnauthenticated={onUnauthenticated}
         />
-        <CareInvitations
+        {guardianshipPanel}</div> },
+        { id: "alerts", label: "Alertas", scrollable: true, content: <AlertsSection onUnauthenticated={onUnauthenticated} /> },
+        { id: "markers", label: "Marcadores", scrollable: true, content: <HealthMarkers
           isAdult={profile.is_adult}
           onUnauthenticated={onUnauthenticated}
-        />
-        {guardianshipPanel}
-        <AlertsSection onUnauthenticated={onUnauthenticated} />
-        <HealthMarkers
+        /> },
+        { id: "documents", label: "Documentos", scrollable: true, content: <DocumentsSection
           isAdult={profile.is_adult}
           onUnauthenticated={onUnauthenticated}
-        />
-        <DocumentsSection
+        /> },
+        { id: "vaccines", label: "Vacinas", scrollable: true, content: <VaccinationHistory
           isAdult={profile.is_adult}
           onUnauthenticated={onUnauthenticated}
-        />
-        <VaccinationHistory
-          isAdult={profile.is_adult}
-          onUnauthenticated={onUnauthenticated}
-        />
-      </div>
+        /> },
+      ]} />
     </main>
   );
 }
