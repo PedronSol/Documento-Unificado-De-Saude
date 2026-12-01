@@ -263,6 +263,15 @@ export function HealthSharing({ isAdult, onUnauthenticated }) {
           </CardAction>
         </CardHeader>
         <CardContent>
+          <div className="health-share-scope">
+            <h3>O que é compartilhado</h3>
+            <p>Por 2 horas, quem tiver o QR-Code ou link poderá ver:</p>
+            <ul>
+              <li>Nome de preferência</li>
+              <li>Tipo sanguíneo</li>
+              <li>Marcadores de saúde ativos</li>
+            </ul>
+          </div>
           {resource.status === "loading" ? (
             <p className="health-share-state" role="status">Consultando acesso temporário…</p>
           ) : null}

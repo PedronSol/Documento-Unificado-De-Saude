@@ -1,3 +1,4 @@
+import { openSection } from "./e2e-support/sections";
 import { test, expect } from '@playwright/test';
 import { fulfillPaged } from "./e2e-support/paged";
 import { mockGoogleSdk } from "./e2e-support/google";
@@ -483,6 +484,7 @@ test.describe('Página Home', () => {
         });
       });
 
+      await openSection(page, 'Documentos');
       await page.getByRole('button', { name: 'Adicionar documento' }).click();
       await expect(page.getByLabel('Título do documento')).toBeFocused();
       await page.getByLabel('Título do documento').fill('Receita digitalizada');
@@ -823,11 +825,13 @@ test.describe('Página Home', () => {
   });
 
   test('exibe vacinas do paciente', async ({ page }) => {
+    await openSection(page, 'Vacinas');
     await expect(page.getByText('COVID-19 (Pfizer)')).toBeVisible({ timeout: 10000 });
   });
 
   test('usa diálogo responsivo para registrar vacina', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await openSection(page, 'Vacinas');
     const trigger = page.getByRole('button', { name: 'Adicionar vacina' });
 
     await trigger.click();
@@ -865,6 +869,7 @@ test.describe('Página Home', () => {
 
   test('gerencia marcador em diálogos acessíveis e preserva o histórico', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await openSection(page, 'Marcadores');
     const addTrigger = page.getByRole('button', { name: 'Adicionar marcador' });
     const activeTab = page.locator('.marker-view-switch button[aria-pressed="true"]');
     const activeTabStyles = await activeTab.evaluate((element) => ({
@@ -973,6 +978,7 @@ test.describe('Página Home', () => {
     expect(dashboard?.width).toBeCloseTo(contentWidth, 0);
     expect(dashboard?.x).toBeCloseTo((1920 - contentWidth) / 2, 0);
 
+    await openSection(page, 'Vacinas');
     const vaccineCards = await page.locator('.vaccine-entry').all();
     const cardBounds = await Promise.all(vaccineCards.map((card) => card.boundingBox()));
     expect(cardBounds).toHaveLength(3);
@@ -1154,7 +1160,9 @@ test.describe('Página Home', () => {
     await expect(
       page.getByRole('heading', { name: 'Carlos Eduardo Silva' }),
     ).toBeVisible();
+    await openSection(page, 'Vacinação', true);
     await expect(page.getByText('COVID-19 (Pfizer)')).toBeVisible();
+    await openSection(page, 'Marcadores', true);
     await expect(page.getByText('Losartana')).toBeVisible();
 
     await expect(page.getByText('autodeclarado')).toBeVisible();

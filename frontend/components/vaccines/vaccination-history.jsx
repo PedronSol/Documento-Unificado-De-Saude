@@ -5,8 +5,13 @@ import Check from "lucide-react/dist/esm/icons/check";
 import Pencil from "lucide-react/dist/esm/icons/pencil";
 import Plus from "lucide-react/dist/esm/icons/plus";
 import Trash2 from "lucide-react/dist/esm/icons/trash-2";
+import Clock3 from "lucide-react/dist/esm/icons/clock-3";
+import CircleAlert from "lucide-react/dist/esm/icons/circle-alert";
 
 import { PaginatedList } from "@/components/ui/paginated-list";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { EMPTY_VACCINE_FORM, VaccineDialog } from "@/components/vaccines/vaccine-dialog";
 import { VaccineRemoveDialog } from "@/components/vaccines/vaccine-remove-dialog";
 import { usePaginatedList } from "@/hooks/use-paginated-list";
@@ -149,14 +154,15 @@ export function VaccinationHistory({ isAdult, onUnauthenticated }) {
           <h2 id="vaccines-title">Histórico de Vacinação</h2>
         </div>
         {isAdult ? (
-          <button
+          <Button
             className="compact-action"
+            variant="outline"
             type="button"
             onClick={openNewVaccine}
           >
             <Plus aria-hidden="true" size={16} />
             Adicionar vacina
-          </button>
+          </Button>
         ) : null}
       </header>
 
@@ -183,11 +189,13 @@ export function VaccinationHistory({ isAdult, onUnauthenticated }) {
         renderItems={(items) => (
           <div className="vaccine-grid">
             {items.map((vaccine) => (
-              <article className="vaccine-entry" key={vaccine.vaccine_id}>
-                <div className="vaccine-status" data-status={vaccine.status}>
-                  <Check aria-hidden="true" size={14} />
+              <Card className="vaccine-entry" key={vaccine.vaccine_id}>
+                <Badge className="vaccine-status" data-status={vaccine.status}>
+                  {vaccine.status === "applied" ? <Check aria-hidden="true" size={14} />
+                    : vaccine.status === "pending" ? <Clock3 aria-hidden="true" size={14} />
+                      : <CircleAlert aria-hidden="true" size={14} />}
                   {STATUS_LABEL[vaccine.status]}
-                </div>
+                </Badge>
                 <h3>{vaccine.name}</h3>
                 <p>{vaccine.dose}</p>
                 <small>
@@ -197,7 +205,7 @@ export function VaccinationHistory({ isAdult, onUnauthenticated }) {
                 </small>
                 {isAdult ? (
                   <div className="vaccine-actions">
-                    <button
+                    <Button variant="ghost" size="icon"
                       type="button"
                       onClick={(event) =>
                         openEditVaccine(vaccine, event.currentTarget)
@@ -205,8 +213,8 @@ export function VaccinationHistory({ isAdult, onUnauthenticated }) {
                       aria-label={`Editar ${vaccine.name}`}
                     >
                       <Pencil aria-hidden="true" size={15} />
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="ghost" size="icon"
                       type="button"
                       onClick={(event) =>
                         openDeleteVaccine(vaccine, event.currentTarget)
@@ -214,10 +222,10 @@ export function VaccinationHistory({ isAdult, onUnauthenticated }) {
                       aria-label={`Excluir ${vaccine.name}`}
                     >
                       <Trash2 aria-hidden="true" size={15} />
-                    </button>
+                    </Button>
                   </div>
                 ) : null}
-              </article>
+              </Card>
             ))}
           </div>
         )}

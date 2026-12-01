@@ -100,6 +100,10 @@ function renderRecord(patientId = "10", onUnauthenticated = vi.fn()) {
   );
 }
 
+async function showSection(name) {
+  await userEvent.setup().click(await screen.findByRole("tab", { name, exact: true }));
+}
+
 
 describe("MedicalRecordView", () => {
   beforeEach(() => {
@@ -119,8 +123,11 @@ describe("MedicalRecordView", () => {
     expect(
       await screen.findByRole("heading", { name: "Carlos Eduardo Silva" }),
     ).toBeInTheDocument();
+    await showSection("Vacinação");
     expect(screen.getByText("COVID-19 (Pfizer)")).toBeInTheDocument();
+    await showSection("Marcadores");
     expect(screen.getByText("Losartana")).toBeInTheDocument();
+    await showSection("Documentos");
     expect(await screen.findByText("Hemograma recente")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Voltar para pacientes" }))
       .toHaveAttribute("href", "/medical");
@@ -144,10 +151,9 @@ describe("MedicalRecordView", () => {
     expect(within(alerts).getByText("Penicilina")).toBeInTheDocument();
     expect(within(alerts).getByText("Alta")).toBeInTheDocument();
     expect(within(alerts).getByText("Hipertensão")).toBeInTheDocument();
-    const vaccines = screen.getByRole("region", { name: "Vacinação" });
-    expect(
-      alerts.compareDocumentPosition(vaccines) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    await showSection("Vacinação");
+    expect(screen.queryByRole("region", { name: "Alertas médicos" })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Vacinação" })).toBeInTheDocument();
   });
 
   it("informa quando o paciente não possui alertas médicos", async () => {
@@ -185,6 +191,7 @@ describe("MedicalRecordView", () => {
     });
 
     renderRecord();
+    await showSection("Documentos");
 
     expect(await screen.findByRole("button", { name: "Remover Laudo do eco" }))
       .toBeInTheDocument();
@@ -228,6 +235,7 @@ describe("MedicalRecordView", () => {
     });
 
     const { rerender } = renderRecord("10");
+    await showSection("Vacinação");
     expect(await screen.findByText("COVID-19 (Pfizer)")).toBeInTheDocument();
 
     rerender(<MedicalRecordView key="11" patientId="11" onUnauthenticated={vi.fn()} />);
@@ -261,8 +269,9 @@ describe("MedicalRecordView", () => {
     });
     const user = userEvent.setup();
     renderRecord();
+    await showSection("Documentos");
 
-    expect(await screen.findByText("COVID-19 (Pfizer)")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Carlos Eduardo Silva" })).toBeInTheDocument();
     expect(
       screen.getByRole("alert", {
         name: "Não foi possível carregar os documentos deste paciente.",
@@ -298,7 +307,8 @@ describe("MedicalRecordView", () => {
     });
     const user = userEvent.setup();
     renderRecord();
-    await screen.findByText("COVID-19 (Pfizer)");
+    await showSection("Marcadores");
+    await screen.findByText("Losartana");
     const trigger = screen.getByRole("button", { name: "Adicionar marcador" });
     await user.click(trigger);
 
@@ -353,6 +363,7 @@ describe("MedicalRecordView", () => {
     });
     const user = userEvent.setup();
     renderRecord();
+    await showSection("Cadastro");
     expect(await screen.findByText("Conta provisória")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Corrigir dados" }));

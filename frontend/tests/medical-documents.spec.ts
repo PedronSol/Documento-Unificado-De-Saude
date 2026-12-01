@@ -1,3 +1,4 @@
+import { openSection } from "./e2e-support/sections";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { fulfillPaged } from "./e2e-support/paged";
 
@@ -117,6 +118,7 @@ for (const viewport of [{ width: 320, height: 900 }, { width: 1280, height: 900 
 
     await page.setViewportSize(viewport);
     await page.goto("/medical/patients/10");
+    await openSection(page, "Documentos", true);
     await expect(page.getByText("Hemograma", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Remover Hemograma" })).toHaveCount(0);
 
@@ -161,6 +163,7 @@ for (const viewport of [{ width: 320, height: 900 }, { width: 1280, height: 900 
 
     await page.setViewportSize(viewport);
     await page.goto("/patient");
+    await openSection(page, "Documentos");
     await expect(page.getByText("Enviado por Dra. Ana Lima · CRM 123456/SP")).toBeVisible();
     await page.getByRole("button", { name: "Remover Laudo do eco" }).click();
 
@@ -211,6 +214,7 @@ for (const viewport of [{ width: 320, height: 900 }, { width: 1280, height: 900 
 
     await page.setViewportSize(viewport);
     await page.goto("/patient");
+    await openSection(page, "Documentos");
     const open = page.getByRole("button", { name: "Abrir Hemograma" });
     expect((await open.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await expectNoHorizontalOverflow(page, viewport.width);
