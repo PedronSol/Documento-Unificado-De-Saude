@@ -89,5 +89,6 @@ página inicial. O drawer aparece sem gesto de arraste nem animação própria.
 
 Regressão: 70/77 E2E passaram na primeira rodada. Os sete restantes eram testes
 anteriores com rota/estado de seção desatualizados; após corrigir os cenários,
-7/7 passaram em nova rodada. Vitest: 377/377 passaram. Inspeção Playwright
-em 320 e 1280 px confirmou geometria, foco e ausência de overflow.
+7/7 passaram em nova rodada. Vitest: 377/377 passaram. O build de produção
+passou. Inspeção Playwright em 320 e 1280 px confirmou geometria, foco e
+ausência de overflow. Implementação e ciclo TDD: `c71ab3f`.
