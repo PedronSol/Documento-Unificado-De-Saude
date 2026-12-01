@@ -214,8 +214,11 @@ flowchart TD
   são concluídas incrementalmente com cada feature.
 - O Step 14 consolida o que já foi testado em cada step; testes não são adiados
   para o final.
-- O deploy (Step 16) depende da consolidação operacional: health checks, CI
-  completa e documentação de ambiente precisam existir antes de publicar.
+- O deploy inicial (Step 16) já foi realizado no Railway. A consolidação do
+  Step 14 continua necessária para completar e documentar confiabilidade
+  operacional; itens de publicação que já estejam atendidos no ambiente Railway
+  devem ser marcados individualmente após verificação. O Step 12 (OCR) permanece
+  planejado para depois da consolidação do deploy.
 
 ## Tracker geral
 
@@ -237,7 +240,7 @@ flowchart TD
 | 13 | Organização do frontend | 3, 4, 7–11, 15 | DONE | [PR #13](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/13) |
 | 14 | Consolidação operacional | 7–11, 13, 15 | PLANNED | — |
 | 15 | Cadastro assistido de pacientes e responsáveis legais | 7, 8, 9, 10 | DONE | [PR #11](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/11) |
-| 16 | Deploy da aplicação | 14 | PLANNED | — |
+| 16 | Deploy da aplicação | 14 | IN PROGRESS (deploy inicial no Railway) | Railway; completar critérios de produção e registrar referência |
 
 ## Step 0 — Baseline de specs e TDD
 
@@ -745,6 +748,11 @@ demonstração.
 
 **Dependências:** Step 14.
 
+**Estado atual:** deploy inicial já realizado usando Railway. O Step permanece
+em andamento até que a spec `050` registre o ambiente efetivamente publicado e
+os critérios de produção abaixo sejam verificados. O deploy inicial não
+substitui a consolidação operacional do Step 14.
+
 ### Tarefas
 
 - [ ] Escrever e aprovar a spec `docs/specs/050-application-deployment.md`,
@@ -825,7 +833,7 @@ Uma tarefa só pode ser marcada como `DONE` quando:
 | Arquivos | Local em desenvolvimento; contrato compatível com S3 | APROVADA |
 | OCR | Worker com jobs no MySQL, sem Redis inicialmente | APROVADA |
 | Arquitetura | Monólito modular | APROVADA |
-| Plataforma de deploy | Definir na spec `050` considerando custo, HTTPS, MySQL gerenciado e volume privado | PENDENTE |
+| Plataforma de deploy | Railway, já usada no deploy inicial; documentar serviços, custos e limites na spec `050` | DECIDIDA (verificação documental pendente) |
 | Impacto no frontend | Revisão obrigatória após o backend; fluxo tocado segue o padrão visual vigente | APROVADA |
 
 ## Registro de evolução
@@ -922,3 +930,4 @@ Uma tarefa só pode ser marcada como `DONE` quando:
 | 2026-11-06 | 11 e 7 (complementos) | SPEC REVIEW → SPEC APPROVED | `docs/specs/045-document-inline-opening.md`, `docs/specs/046-doctor-medical-alerts.md` | Usuário aprovou abertura direta com download preservado e alertas no prontuário médico via campo aditivo; próximo passo é RED de cada spec na branch `feat/document-open-doctor-alerts`. |
 | 2026-11-06 | 11 (complemento) | SPEC APPROVED → DONE | `docs/specs/045-document-inline-opening.md`, `8cfede6` | Tocar no documento abre o arquivo em nova aba por URL `blob:` temporária, sem download; download explícito, endpoint e auditoria preservados. RED 6 falhas/14 sucessos → GREEN 20; 367 unitários, 61 E2E (320/1280 px) e build aprovados. PDF em navegador com interface não verificado manualmente (headless sem visualizador). |
 | 2026-11-06 | 7 (complemento) | SPEC APPROVED → DONE | `docs/specs/046-doctor-medical-alerts.md`, `a19848c` | Prontuário médico retorna `alerts` ordenados por severidade na transação autorizada/auditada e exibe o card `Alertas médicos` após a identificação, com estado vazio. RED backend 1 falha e frontend 2 falhas → GREEN; 337 testes backend com MySQL real, 367 unitários, 61 E2E e build aprovados. Branch `feat/document-open-doctor-alerts`, sem push. |
+| 2026-11-30 | 16 | PLANNED → IN PROGRESS | Railway (deploy inicial informado pelo usuário) | A plataforma está escolhida e o deploy inicial já existe. Atualizar spec `050` com configuração/custos e verificar critérios de produção; Step 14 segue pendente e OCR continua posterior. |
