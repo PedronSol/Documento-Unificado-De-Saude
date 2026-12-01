@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
-import LoginPage from "@/app/page";
+import LoginPage from "@/app/login/page";
 
 vi.mock("@/components/auth/login-form", () => ({
   default: ({ googleClientId }) => <div data-testid="login-config" data-client-id={googleClientId || ""} />,

@@ -77,7 +77,7 @@ async function waitForHydration(page) {
 test.describe('Página de Login', () => {
   test('mantém a moldura lateral alinhada ao dashboard em desktop e mobile', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto('/');
+    await page.goto('/login');
     await waitForHydration(page);
 
     const desktopIntro = await page.locator('.login-intro').boundingBox();
@@ -95,7 +95,7 @@ test.describe('Página de Login', () => {
   });
 
   test('exibe os elementos da página corretamente', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/login');
     await waitForHydration(page);
 
     await expect(page.getByRole('heading', { name: 'Sua história de saúde, com você.' })).toBeVisible();
@@ -106,7 +106,7 @@ test.describe('Página de Login', () => {
   });
 
   test('alterna visibilidade da senha', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/login');
     await waitForHydration(page);
 
     const senhaInput = page.getByRole('textbox', { name: 'Senha' });
@@ -117,7 +117,7 @@ test.describe('Página de Login', () => {
   });
 
   test('exibe mensagem de erro com credenciais inválidas', async ({ page }) => {
-    await page.route('**/login', (route) =>
+    await page.route('http://localhost:8000/login', (route) =>
       fulfillPaged(route, {
         status: 401,
         contentType: 'application/json',
@@ -125,7 +125,7 @@ test.describe('Página de Login', () => {
       })
     );
 
-    await page.goto('/');
+    await page.goto('/login');
     await waitForHydration(page);
     await page.getByLabel('E-mail').fill('errado@email.com');
     await page.getByRole('textbox', { name: 'Senha' }).fill('senhaerrada');
@@ -136,7 +136,7 @@ test.describe('Página de Login', () => {
 
   test('redireciona para /home após login com sucesso', async ({ page }) => {
     let authenticated = false;
-    await page.route('**/login', (route) => {
+    await page.route('http://localhost:8000/login', (route) => {
       authenticated = true;
       return fulfillPaged(route, {
         status: 200,
@@ -155,7 +155,7 @@ test.describe('Página de Login', () => {
     );
     await page.route('**/auth/remembered', (route) => fulfillPaged(route, { status: 204 }));
 
-    await page.goto('/');
+    await page.goto('/login');
     await waitForHydration(page);
     await page.getByLabel('E-mail').fill('carlos.silva@email.com');
     await page.getByRole('textbox', { name: 'Senha' }).fill('senha123');
@@ -164,7 +164,7 @@ test.describe('Página de Login', () => {
     await expect(page).toHaveURL('/home', { timeout: 10000 });
   });
 
-  test('reabre o app em / com sessão válida e vai direto ao início', async ({ page }) => {
+  test('mantém a landing pública mesmo quando existe sessão', async ({ page }) => {
     await page.route('**/me', (route) =>
       fulfillPaged(route, {
         status: 200,
@@ -175,7 +175,8 @@ test.describe('Página de Login', () => {
 
     await page.goto('/');
 
-    await expect(page).toHaveURL('/home', { timeout: 10000 });
+    await expect(page).toHaveURL('/');
+    await expect(page.getByRole('heading', { name: /sua saúde completa/i })).toBeVisible();
   });
 
   for (const width of [320, 1280]) {
@@ -209,7 +210,7 @@ test.describe('Página de Login', () => {
         });
       });
 
-      await page.goto('/');
+      await page.goto('/login');
       await waitForHydration(page);
 
       await expect(page.getByText('Olá, Carlos')).toBeVisible();
@@ -249,7 +250,7 @@ test.describe('Página de Login', () => {
       });
     });
 
-    await page.goto('/');
+    await page.goto('/login');
     await waitForHydration(page);
     await page.getByRole('button', { name: 'Usar outra conta' }).click();
 
