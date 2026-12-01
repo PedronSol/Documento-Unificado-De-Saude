@@ -872,6 +872,7 @@ test.describe('Página Home', () => {
       test.use({ hasTouch: width === 320 });
       test(`sugere nomes de marcadores por categoria em ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: width === 320 ? 720 : 900 });
+        await openSection(page, 'Marcadores');
         await page.getByRole('button', { name: 'Adicionar marcador' }).click();
         const dialog = page.getByRole('dialog', { name: 'Adicionar marcador' });
         const input = page.getByRole('combobox', { name: 'Nome do marcador' });

@@ -212,7 +212,12 @@ Estilo novo entra no arquivo da feature correspondente.
 
 - use `ClinicalSectionNavigation` para painéis de paciente e prontuário;
 - abaixo de 1200 px ou em dispositivo touch, abra o drawer lateral com diálogo
-  modal, ícones e retorno de foco ao acionador;
+  modal, ícones e retorno de foco ao acionador; o acionador mostra apenas o
+  título da seção atual, sem tarja. O ícone D do cabeçalho também abre o drawer
+  nessas páginas;
+- no touch, arraste da borda esquerda abre o drawer e arraste para a esquerda
+  dentro dele fecha. A transição usa os tokens de movimento e respeita a
+  preferência de movimento reduzido;
 - em desktop com ponteiro fino, use tabs Radix com quebra de linha e apenas o
   painel selecionado montado;
 - coleções longas ficam em região nomeada e rolável, com busca, filtros e

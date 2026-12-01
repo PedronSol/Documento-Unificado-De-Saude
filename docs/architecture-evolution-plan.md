@@ -240,6 +240,7 @@ flowchart TD
 | 15 | Cadastro assistido de pacientes e responsáveis legais | 7, 8, 9, 10 | DONE | [PR #11](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/11) |
 | 16 | Deploy da aplicação | 14 | PLANNED | — |
 | 7, 9 e 13 (complemento) | Navegação clínica, consistência visual, cadastro/acesso temporário e registro de consultas | Specs `005`, `030`, `031`, `037`, `038`, `040`, `042`, `046` | DONE | `docs/specs/047-patient-navigation-and-consultations.md`, `7640e5f` |
+| 7, 9 e 13 (ajuste móvel) | Título da seção, arraste e acesso ao drawer pelo ícone D | Spec `048` | DONE | `docs/specs/048-mobile-clinical-drawer-fixes.md`; `c71ab3f` |
 
 ## Step 0 — Baseline de specs e TDD
 

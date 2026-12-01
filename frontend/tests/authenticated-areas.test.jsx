@@ -1024,6 +1024,7 @@ describe("dependentes", () => {
     const clinical = actingByPath.filter(([path]) => path !== "/me");
     expect(clinical.length).toBeGreaterThan(0);
     expect(clinical.every(([, acting]) => acting === 9)).toBe(true);
+    await showSection("Marcadores");
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Adicionar marcador" }));
     await user.click(screen.getByLabelText("Nome do marcador"));

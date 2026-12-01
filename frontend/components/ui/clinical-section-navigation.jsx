@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Tabs from "@radix-ui/react-tabs";
 import Menu from "lucide-react/dist/esm/icons/menu";
@@ -15,6 +15,11 @@ import UserRoundPlus from "lucide-react/dist/esm/icons/user-round-plus";
 import ClipboardList from "lucide-react/dist/esm/icons/clipboard-list";
 
 import { Button } from "@/components/ui/button";
+import { ClinicalDrawerContext } from "@/components/ui/clinical-drawer-context";
+
+const SWIPE_EDGE_PX = 32;
+const SWIPE_DISTANCE_PX = 64;
+const SWIPE_HORIZONTAL_RATIO = 1.5;
 
 const SECTION_ICONS = {
   sharing: Share2, care: UsersRound, alerts: TriangleAlert, markers: HeartPulse,
@@ -26,16 +31,91 @@ export function ClinicalSectionNavigation({ sections, label = "Seções da saúd
   const [active, setActive] = useState(sections[0].id);
   const [open, setOpen] = useState(false);
   const triggerRef = useRef(null);
+  const returnFocusRef = useRef(null);
   const selectedFromDrawerRef = useRef(false);
+  const touchStartRef = useRef(null);
+  const registerClinicalDrawer = useContext(ClinicalDrawerContext);
   const selected = sections.find((section) => section.id === active) || sections[0];
+
+  const openDrawer = useCallback((origin) => {
+    returnFocusRef.current = origin || triggerRef.current;
+    setOpen(true);
+  }, []);
+
+  useEffect(() => registerClinicalDrawer(openDrawer), [registerClinicalDrawer, openDrawer]);
+
+  useEffect(() => {
+    function touchStart(event) {
+      if (event.touches.length !== 1 || getComputedStyle(triggerRef.current).display === "none") {
+        return;
+      }
+      const touch = event.touches[0];
+      const inDrawer = event.target instanceof Element
+        && Boolean(event.target.closest(".clinical-navigation-drawer"));
+      if (open ? !inDrawer : touch.clientX > SWIPE_EDGE_PX) {
+        return;
+      }
+      touchStartRef.current = {
+        x: touch.clientX,
+        y: touch.clientY,
+        identifier: touch.identifier,
+        closing: open,
+      };
+    }
+
+    function touchMove(event) {
+      const start = touchStartRef.current;
+      if (!start) return;
+      const touch = Array.from(event.touches).find((item) => item.identifier === start.identifier);
+      if (!touch) return;
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      if (Math.abs(dx) >= 8 && Math.abs(dx) > Math.abs(dy)) {
+        event.preventDefault();
+      }
+    }
+
+    function touchEnd(event) {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      if (!start) return;
+      const touch = Array.from(event.changedTouches).find((item) => item.identifier === start.identifier);
+      if (!touch) return;
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      if (Math.abs(dx) < SWIPE_DISTANCE_PX
+        || Math.abs(dx) <= Math.abs(dy) * SWIPE_HORIZONTAL_RATIO) return;
+      if (start.closing && dx < 0) setOpen(false);
+      if (!start.closing && dx > 0) openDrawer();
+    }
+
+    function touchCancel() { touchStartRef.current = null; }
+
+    window.addEventListener("touchstart", touchStart, { passive: true });
+    window.addEventListener("touchmove", touchMove, { passive: false });
+    window.addEventListener("touchend", touchEnd, { passive: true });
+    window.addEventListener("touchcancel", touchCancel, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", touchStart);
+      window.removeEventListener("touchmove", touchMove);
+      window.removeEventListener("touchend", touchEnd);
+      window.removeEventListener("touchcancel", touchCancel);
+    };
+  }, [open, openDrawer]);
 
   return (
     <Tabs.Root className="clinical-navigation" value={selected.id} onValueChange={setActive}>
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Trigger asChild>
-          <Button ref={triggerRef} className="clinical-navigation-mobile-trigger" type="button" variant="outline">
+          <Button
+            ref={triggerRef}
+            className="clinical-navigation-mobile-trigger"
+            type="button"
+            variant="ghost"
+            aria-label={`Abrir seções: ${selected.label}`}
+            onClick={(event) => { returnFocusRef.current = event.currentTarget; }}
+          >
             <Menu aria-hidden="true" size={18} />
-            {label}
             <span>{selected.label}</span>
           </Button>
         </Dialog.Trigger>
@@ -45,7 +125,8 @@ export function ClinicalSectionNavigation({ sections, label = "Seções da saúd
             className="clinical-navigation-drawer"
             onCloseAutoFocus={(event) => {
               event.preventDefault();
-              triggerRef.current?.focus();
+              (returnFocusRef.current || triggerRef.current)?.focus();
+              returnFocusRef.current = null;
               if (selectedFromDrawerRef.current) {
                 triggerRef.current?.scrollIntoView({ block: "start" });
                 selectedFromDrawerRef.current = false;

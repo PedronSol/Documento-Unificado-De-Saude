@@ -58,7 +58,7 @@ for (const viewport of [{ width: 320, height: 900 }, { width: 1280, height: 900 
     if (viewport.width >= 1200) {
       await expect(page.getByRole("tab", { name: "Alertas médicos" })).toHaveAttribute("aria-selected", "true");
     } else {
-      await expect(page.getByRole("button", { name: "Seções do prontuário" })).toContainText("Alertas médicos");
+      await expect(page.getByRole("button", { name: "Abrir seções: Alertas médicos" })).toHaveText("Alertas médicos");
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth))
       .toBeLessThanOrEqual(viewport.width);
