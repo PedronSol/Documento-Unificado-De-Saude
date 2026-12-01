@@ -3,7 +3,7 @@
 ## Status
 
 IMPLEMENTED — usuário autorizou iniciar a implementação após inspeção interativa
-com Playwright em MCP; entrega validada em 2026-12-01.
+com Playwright em MCP; entrega validada em 2026-12-01 (`7640e5f`).
 
 ## Dependências
 
@@ -300,7 +300,7 @@ completa e confirmou preservação dos campos e reenvio bem-sucedido.
 - [x] Médico registra e consulta histórico de consulta com autorização e
       auditoria.
 - [x] Testes RED/GREEN/REFACTOR e regressões aprovados.
-- [ ] Design system, roadmap e evidência de commit/PR sincronizados.
+- [x] Design system, roadmap e evidência de commit/PR sincronizados.
 
 ## Decisões e observações para revisão
 
