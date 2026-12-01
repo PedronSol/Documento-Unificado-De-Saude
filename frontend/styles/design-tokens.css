@@ -84,7 +84,10 @@
 
   /* Layout, control size and layers */
   --ds-layout-gutter: clamp(0.625rem, 2vw, 2rem);
+  --ds-layout-sticky-header-height: 4.5rem;
   --ds-layout-content: 78rem;
+  --ds-layout-section-list-max-height: min(32rem, 60dvh);
+  --ds-layout-section-drawer-width: 20rem;
   --ds-layout-wide: 120rem;
   --ds-control-min-height: 2.75rem;
   --ds-z-sticky: 10;

@@ -1,3 +1,4 @@
+import { openSection } from "./e2e-support/sections";
 import { test, expect } from '@playwright/test';
 import { fulfillPaged } from "./e2e-support/paged";
 import { mockGoogleSdk } from "./e2e-support/google";
@@ -77,7 +78,7 @@ async function waitForHydration(page) {
 test.describe('Página de Login', () => {
   test('mantém a moldura lateral alinhada ao dashboard em desktop e mobile', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto('/');
+    await page.goto('/login');
     await waitForHydration(page);
 
     const desktopIntro = await page.locator('.login-intro').boundingBox();
@@ -95,7 +96,7 @@ test.describe('Página de Login', () => {
   });
 
   test('exibe os elementos da página corretamente', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/login');
     await waitForHydration(page);
 
     await expect(page.getByRole('heading', { name: 'Sua história de saúde, com você.' })).toBeVisible();
@@ -106,7 +107,7 @@ test.describe('Página de Login', () => {
   });
 
   test('alterna visibilidade da senha', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/login');
     await waitForHydration(page);
 
     const senhaInput = page.getByRole('textbox', { name: 'Senha' });
@@ -117,7 +118,7 @@ test.describe('Página de Login', () => {
   });
 
   test('exibe mensagem de erro com credenciais inválidas', async ({ page }) => {
-    await page.route('**/login', (route) =>
+    await page.route('http://localhost:8000/login', (route) =>
       fulfillPaged(route, {
         status: 401,
         contentType: 'application/json',
@@ -125,7 +126,7 @@ test.describe('Página de Login', () => {
       })
     );
 
-    await page.goto('/');
+    await page.goto('/login');
     await waitForHydration(page);
     await page.getByLabel('E-mail').fill('errado@email.com');
     await page.getByRole('textbox', { name: 'Senha' }).fill('senhaerrada');
@@ -136,7 +137,7 @@ test.describe('Página de Login', () => {
 
   test('redireciona para /home após login com sucesso', async ({ page }) => {
     let authenticated = false;
-    await page.route('**/login', (route) => {
+    await page.route('http://localhost:8000/login', (route) => {
       authenticated = true;
       return fulfillPaged(route, {
         status: 200,
@@ -155,7 +156,7 @@ test.describe('Página de Login', () => {
     );
     await page.route('**/auth/remembered', (route) => fulfillPaged(route, { status: 204 }));
 
-    await page.goto('/');
+    await page.goto('/login');
     await waitForHydration(page);
     await page.getByLabel('E-mail').fill('carlos.silva@email.com');
     await page.getByRole('textbox', { name: 'Senha' }).fill('senha123');
@@ -164,7 +165,7 @@ test.describe('Página de Login', () => {
     await expect(page).toHaveURL('/home', { timeout: 10000 });
   });
 
-  test('reabre o app em / com sessão válida e vai direto ao início', async ({ page }) => {
+  test('mantém a landing pública mesmo quando existe sessão', async ({ page }) => {
     await page.route('**/me', (route) =>
       fulfillPaged(route, {
         status: 200,
@@ -175,7 +176,8 @@ test.describe('Página de Login', () => {
 
     await page.goto('/');
 
-    await expect(page).toHaveURL('/home', { timeout: 10000 });
+    await expect(page).toHaveURL('/');
+    await expect(page.getByRole('heading', { name: /sua saúde completa/i })).toBeVisible();
   });
 
   for (const width of [320, 1280]) {
@@ -209,7 +211,7 @@ test.describe('Página de Login', () => {
         });
       });
 
-      await page.goto('/');
+      await page.goto('/login');
       await waitForHydration(page);
 
       await expect(page.getByText('Olá, Carlos')).toBeVisible();
@@ -249,7 +251,7 @@ test.describe('Página de Login', () => {
       });
     });
 
-    await page.goto('/');
+    await page.goto('/login');
     await waitForHydration(page);
     await page.getByRole('button', { name: 'Usar outra conta' }).click();
 
@@ -482,6 +484,7 @@ test.describe('Página Home', () => {
         });
       });
 
+      await openSection(page, 'Documentos');
       await page.getByRole('button', { name: 'Adicionar documento' }).click();
       await expect(page.getByLabel('Título do documento')).toBeFocused();
       await page.getByLabel('Título do documento').fill('Receita digitalizada');
@@ -822,11 +825,13 @@ test.describe('Página Home', () => {
   });
 
   test('exibe vacinas do paciente', async ({ page }) => {
+    await openSection(page, 'Vacinas');
     await expect(page.getByText('COVID-19 (Pfizer)')).toBeVisible({ timeout: 10000 });
   });
 
   test('usa diálogo responsivo para registrar vacina', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await openSection(page, 'Vacinas');
     const trigger = page.getByRole('button', { name: 'Adicionar vacina' });
 
     await trigger.click();
@@ -949,6 +954,7 @@ test.describe('Página Home', () => {
 
   test('gerencia marcador em diálogos acessíveis e preserva o histórico', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await openSection(page, 'Marcadores');
     const addTrigger = page.getByRole('button', { name: 'Adicionar marcador' });
     const activeTab = page.locator('.marker-view-switch button[aria-pressed="true"]');
     const activeTabStyles = await activeTab.evaluate((element) => ({
@@ -1057,6 +1063,7 @@ test.describe('Página Home', () => {
     expect(dashboard?.width).toBeCloseTo(contentWidth, 0);
     expect(dashboard?.x).toBeCloseTo((1920 - contentWidth) / 2, 0);
 
+    await openSection(page, 'Vacinas');
     const vaccineCards = await page.locator('.vaccine-entry').all();
     const cardBounds = await Promise.all(vaccineCards.map((card) => card.boundingBox()));
     expect(cardBounds).toHaveLength(3);
@@ -1141,6 +1148,7 @@ test.describe('Página Home', () => {
               active: medicalActiveMarkers,
               removed: medicalRemovedMarkers,
             },
+            alerts: [],
           }),
         });
       }
@@ -1237,7 +1245,9 @@ test.describe('Página Home', () => {
     await expect(
       page.getByRole('heading', { name: 'Carlos Eduardo Silva' }),
     ).toBeVisible();
+    await openSection(page, 'Vacinação', true);
     await expect(page.getByText('COVID-19 (Pfizer)')).toBeVisible();
+    await openSection(page, 'Marcadores', true);
     await expect(page.getByText('Losartana')).toBeVisible();
 
     await expect(page.getByText('autodeclarado')).toBeVisible();

@@ -46,6 +46,22 @@ const record = {
     },
   ],
   markers: { active: [marker], removed: [] },
+  alerts: [
+    {
+      alert_id: 5,
+      type: "allergy",
+      title: "Penicilina",
+      description: "Reação anafilática.",
+      severity: "high",
+    },
+    {
+      alert_id: 1,
+      type: "condition",
+      title: "Hipertensão",
+      description: "Acompanhamento regular recomendado.",
+      severity: "medium",
+    },
+  ],
 };
 
 const medicalDocuments = [
@@ -84,6 +100,10 @@ function renderRecord(patientId = "10", onUnauthenticated = vi.fn()) {
   );
 }
 
+async function showSection(name) {
+  await userEvent.setup().click(await screen.findByRole("tab", { name, exact: true }));
+}
+
 
 describe("MedicalRecordView", () => {
   beforeEach(() => {
@@ -103,8 +123,11 @@ describe("MedicalRecordView", () => {
     expect(
       await screen.findByRole("heading", { name: "Carlos Eduardo Silva" }),
     ).toBeInTheDocument();
+    await showSection("Vacinação");
     expect(screen.getByText("COVID-19 (Pfizer)")).toBeInTheDocument();
+    await showSection("Marcadores");
     expect(screen.getByText("Losartana")).toBeInTheDocument();
+    await showSection("Documentos");
     expect(await screen.findByText("Hemograma recente")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Voltar para pacientes" }))
       .toHaveAttribute("href", "/medical");
@@ -114,6 +137,35 @@ describe("MedicalRecordView", () => {
     expect(
       screen.queryByRole("button", { name: "Remover Hemograma recente" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("exibe os alertas médicos logo após a identificação (spec 046)", async () => {
+    apiFetch.mockImplementation((path) => {
+      if (path === "/medical/patients/10") return respondWith(record);
+      return respondWith([]);
+    });
+
+    renderRecord();
+
+    const alerts = await screen.findByRole("region", { name: "Alertas médicos" });
+    expect(within(alerts).getByText("Penicilina")).toBeInTheDocument();
+    expect(within(alerts).getByText("Alta")).toBeInTheDocument();
+    expect(within(alerts).getByText("Hipertensão")).toBeInTheDocument();
+    await showSection("Vacinação");
+    expect(screen.queryByRole("region", { name: "Alertas médicos" })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Vacinação" })).toBeInTheDocument();
+  });
+
+  it("informa quando o paciente não possui alertas médicos", async () => {
+    apiFetch.mockImplementation((path) => {
+      if (path === "/medical/patients/10") return respondWith({ ...record, alerts: [] });
+      return respondWith([]);
+    });
+
+    renderRecord();
+
+    const alerts = await screen.findByRole("region", { name: "Alertas médicos" });
+    expect(alerts).toHaveTextContent("Nenhum alerta médico registrado.");
   });
 
   it("mostra a remoção somente nos documentos enviados pelo médico", async () => {
@@ -139,6 +191,7 @@ describe("MedicalRecordView", () => {
     });
 
     renderRecord();
+    await showSection("Documentos");
 
     expect(await screen.findByRole("button", { name: "Remover Laudo do eco" }))
       .toBeInTheDocument();
@@ -182,6 +235,7 @@ describe("MedicalRecordView", () => {
     });
 
     const { rerender } = renderRecord("10");
+    await showSection("Vacinação");
     expect(await screen.findByText("COVID-19 (Pfizer)")).toBeInTheDocument();
 
     rerender(<MedicalRecordView key="11" patientId="11" onUnauthenticated={vi.fn()} />);
@@ -215,8 +269,9 @@ describe("MedicalRecordView", () => {
     });
     const user = userEvent.setup();
     renderRecord();
+    await showSection("Documentos");
 
-    expect(await screen.findByText("COVID-19 (Pfizer)")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Carlos Eduardo Silva" })).toBeInTheDocument();
     expect(
       screen.getByRole("alert", {
         name: "Não foi possível carregar os documentos deste paciente.",
@@ -252,7 +307,8 @@ describe("MedicalRecordView", () => {
     });
     const user = userEvent.setup();
     renderRecord();
-    await screen.findByText("COVID-19 (Pfizer)");
+    await showSection("Marcadores");
+    await screen.findByText("Losartana");
     const trigger = screen.getByRole("button", { name: "Adicionar marcador" });
     await user.click(trigger);
 
@@ -309,6 +365,7 @@ describe("MedicalRecordView", () => {
     });
     const user = userEvent.setup();
     renderRecord();
+    await showSection("Cadastro");
     expect(await screen.findByText("Conta provisória")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Corrigir dados" }));

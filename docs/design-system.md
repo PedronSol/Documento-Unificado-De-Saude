@@ -150,6 +150,13 @@ animações a uma mudança praticamente instantânea.
 - Conteúdo clínico: máximo de `78rem`.
 - Superfície ampla: máximo de `120rem`.
 - Controle interativo: mínimo de `44px`.
+- Área rolável de coleção clínica: `--ds-layout-section-list-max-height`
+  (`min(32rem, 60dvh)`), para conter históricos longos no painel ativo sem
+  prolongar a página. A região recebe nome acessível e foco por teclado.
+- Drawer de seções clínicas: `--ds-layout-section-drawer-width` (`20rem`),
+  limitado pelo gutter da viewport pequena.
+- Cabeçalho sticky: `--ds-layout-sticky-header-height` (`4.5rem`); ao escolher
+  uma seção no drawer, o acionador é alinhado abaixo desse cabeçalho.
 - Camadas: sticky 10, overlay 40, dialog 50 e toast 60.
 
 Não crie `z-index` arbitrário. Se um novo tipo de camada for necessário,
@@ -200,6 +207,16 @@ Estilo novo entra no arquivo da feature correspondente.
 - surface, border, `radius-card` e `shadow-card`;
 - padding de 16 px no móvel e até 24–32 px em viewport ampla;
 - um título claro e, no máximo, uma ação principal no cabeçalho.
+
+**Navegação clínica por seção**
+
+- use `ClinicalSectionNavigation` para painéis de paciente e prontuário;
+- abaixo de 1200 px ou em dispositivo touch, abra o drawer lateral com diálogo
+  modal, ícones e retorno de foco ao acionador;
+- em desktop com ponteiro fino, use tabs Radix com quebra de linha e apenas o
+  painel selecionado montado;
+- coleções longas ficam em região nomeada e rolável, com busca, filtros e
+  paginação dentro do limite `--ds-layout-section-list-max-height`.
 
 **Section heading**
 

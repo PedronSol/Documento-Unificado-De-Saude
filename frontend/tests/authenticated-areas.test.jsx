@@ -119,6 +119,10 @@ function requestedPaths() {
   return apiFetch.mock.calls.map(([path]) => path);
 }
 
+async function showSection(name) {
+  await userEvent.setup().click(await screen.findByRole("tab", { name, exact: true }));
+}
+
 
 describe("área do paciente", () => {
   beforeEach(() => {
@@ -132,15 +136,19 @@ describe("área do paciente", () => {
 
     renderArea(<PatientArea />);
 
+    await showSection("Vacinas");
     expect(
       await screen.findByText("BCG reservada", {}, { timeout: 3000 }),
     ).toBeInTheDocument();
     expect(apiFetch).toHaveBeenCalledWith("/me");
     expect(apiFetch).toHaveBeenCalledWith("/me/vaccines?page=1&page_size=20");
-    expect(apiFetch).toHaveBeenCalledWith("/me/alerts?page=1&page_size=20");
-    expect(apiFetch).toHaveBeenCalledWith("/me/documents?page=1&page_size=20");
-    expect(apiFetch).toHaveBeenCalledWith("/me/markers?status=active&page=1&page_size=20");
     expect(apiFetch).toHaveBeenCalledWith("/me/shares/active");
+    await showSection("Alertas");
+    expect(apiFetch).toHaveBeenCalledWith("/me/alerts?page=1&page_size=20");
+    await showSection("Documentos");
+    expect(apiFetch).toHaveBeenCalledWith("/me/documents?page=1&page_size=20");
+    await showSection("Marcadores");
+    expect(apiFetch).toHaveBeenCalledWith("/me/markers?status=active&page=1&page_size=20");
     expect(await screen.findByText("Losartana")).toBeInTheDocument();
   });
 
@@ -160,7 +168,9 @@ describe("área do paciente", () => {
 
     renderArea(<PatientArea />);
 
+    await showSection("Vacinas");
     expect(await screen.findByText("BCG reservada")).toBeInTheDocument();
+    await showSection("Documentos");
     expect(
       screen.getByRole("alert", {
         name: "Não foi possível carregar seus documentos.",
@@ -180,8 +190,11 @@ describe("área do paciente", () => {
 
     renderArea(<PatientArea />);
 
+    await showSection("Vacinas");
     expect(await screen.findByText("Nenhuma vacina registrada.")).toBeInTheDocument();
+    await showSection("Alertas");
     expect(screen.getByText("Nenhum alerta médico.")).toBeInTheDocument();
+    await showSection("Documentos");
     expect(screen.getByText("Nenhum documento disponível.")).toBeInTheDocument();
   });
 
@@ -190,6 +203,7 @@ describe("área do paciente", () => {
     const user = userEvent.setup();
 
     renderArea(<PatientArea />);
+    await showSection("Vacinas");
 
     await screen.findByText("BCG reservada");
     const trigger = screen.getByRole("button", { name: "Adicionar vacina" });
@@ -211,6 +225,7 @@ describe("área do paciente", () => {
     const user = userEvent.setup();
 
     renderArea(<PatientArea />);
+    await showSection("Vacinas");
 
     await screen.findByText("BCG reservada");
     const trigger = screen.getByRole("button", {
@@ -242,6 +257,7 @@ describe("área do paciente", () => {
     const user = userEvent.setup();
 
     renderArea(<PatientArea />);
+    await showSection("Marcadores");
 
     await screen.findByText("Losartana");
     const trigger = screen.getByRole("button", {
@@ -271,6 +287,7 @@ describe("área do paciente", () => {
     const user = userEvent.setup();
 
     renderArea(<PatientArea />);
+    await showSection("Marcadores");
 
     await screen.findByText("Losartana");
     const trigger = screen.getByRole("button", { name: "Remover Losartana" });
@@ -303,6 +320,7 @@ describe("área do paciente", () => {
     const user = userEvent.setup();
 
     renderArea(<PatientArea />);
+    await showSection("Marcadores");
 
     await screen.findByText("Losartana");
     expect(requestedPaths().some((path) => path.startsWith("/me/markers?status=removed"))).toBe(false);
@@ -333,6 +351,7 @@ describe("área do paciente", () => {
     const user = userEvent.setup();
 
     renderArea(<PatientArea />);
+    await showSection("Marcadores");
 
     await screen.findByText("Losartana");
     await user.click(screen.getByRole("button", { name: "Adicionar marcador" }));
@@ -359,6 +378,7 @@ describe("área do paciente", () => {
     ));
 
     renderArea(<PatientArea />);
+    await showSection("Vacinas");
 
     expect(
       await screen.findByRole("alert", { name: "Não foi possível carregar suas vacinas." }),
@@ -381,6 +401,7 @@ describe("área do paciente", () => {
     ));
     const user = userEvent.setup();
     renderArea(<PatientArea />);
+    await showSection("Vacinas");
 
     await screen.findByText("BCG reservada");
     await user.click(screen.getByRole("button", { name: "Adicionar vacina" }));
@@ -404,6 +425,7 @@ describe("área do paciente", () => {
     const onUnauthenticated = vi.fn();
     const user = userEvent.setup();
     renderArea(<PatientArea />, { onUnauthenticated });
+    await showSection("Vacinas");
 
     await screen.findByText("BCG reservada");
     await user.click(screen.getByRole("button", { name: "Excluir BCG reservada" }));
@@ -427,6 +449,7 @@ describe("área do paciente", () => {
     ));
     const user = userEvent.setup();
     renderArea(<PatientArea />);
+    await showSection("Marcadores");
 
     await screen.findByText("Losartana");
     await user.click(screen.getByRole("button", { name: "Adicionar marcador" }));
@@ -448,6 +471,7 @@ describe("área do paciente", () => {
     ));
 
     renderArea(<PatientArea />);
+    await showSection("Marcadores");
 
     expect(await screen.findByText("Não foi possível carregar seus marcadores."))
       .toBeInTheDocument();
@@ -461,10 +485,15 @@ describe("área do paciente", () => {
 
     renderArea(<PatientArea />);
 
+    await showSection("Vacinas");
     expect(await screen.findByText("Carregando vacinas…")).toBeInTheDocument();
+    await showSection("Alertas");
     expect(screen.getByText("Carregando alertas…")).toBeInTheDocument();
+    await showSection("Documentos");
     expect(screen.getByText("Carregando documentos…")).toBeInTheDocument();
+    await showSection("Marcadores");
     expect(screen.getByText("Carregando marcadores…")).toBeInTheDocument();
+    await showSection("Equipes e responsáveis");
     expect(screen.getByText("Carregando equipes de cuidado…")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Helena" })).toBeInTheDocument();
   });
@@ -491,6 +520,7 @@ describe("área do paciente", () => {
     });
     const user = userEvent.setup();
     renderArea(<PatientArea />);
+    await showSection("Vacinas");
 
     expect(await screen.findByText("Vacina 1")).toBeInTheDocument();
     expect(requestedPaths()).toContain("/me/vaccines?page=1&page_size=20");
@@ -541,6 +571,7 @@ describe("área do paciente", () => {
     mockPatientResources();
 
     renderArea(<PatientArea />);
+    await showSection("Vacinas");
 
     expect(await screen.findByText("BCG reservada")).toBeInTheDocument();
     expect(requestedPaths().filter((path) => path === "/me")).toHaveLength(1);
@@ -559,6 +590,7 @@ describe("área do paciente", () => {
       ],
     });
     renderArea(<PatientArea />);
+    await showSection("Equipes e responsáveis");
 
     expect(
       await screen.findByRole("heading", { name: "Meus responsáveis" }),
@@ -577,6 +609,7 @@ describe("área do paciente", () => {
     const onUnauthenticated = vi.fn();
 
     renderArea(<PatientArea />, { onUnauthenticated });
+    await showSection("Vacinas");
 
     await waitFor(() => expect(onUnauthenticated).toHaveBeenCalledOnce());
     expect(useSessionStore.getState().status).toBe("unauthenticated");
@@ -677,6 +710,7 @@ describe("shell autenticado", () => {
     mockPatientResources();
 
     renderArea(<PatientArea />);
+    await showSection("Vacinas");
 
     await screen.findByText("BCG reservada");
     const switcher = screen.getByRole("navigation", { name: "Contexto de acesso" });
@@ -716,6 +750,7 @@ describe("shell autenticado", () => {
     const onUnauthenticated = vi.fn();
     const user = userEvent.setup();
     renderArea(<PatientArea />, { onUnauthenticated });
+    await showSection("Vacinas");
 
     await screen.findByText("BCG reservada");
     await user.click(screen.getByRole("button", { name: "Conta de Helena" }));
@@ -833,6 +868,7 @@ describe("redirecionamento por papel", () => {
           },
           vaccines: [],
           markers: { active: [], removed: [] },
+          alerts: [],
         });
       }
       return respondWith([]);
@@ -907,6 +943,7 @@ describe("dependentes", () => {
   it("mostra o link para os dependentes somente quando existem", async () => {
     mockGuardianResources();
     renderArea(<PatientArea />);
+    await showSection("Equipes e responsáveis");
 
     expect(await screen.findByRole("link", { name: "Meus dependentes" }))
       .toHaveAttribute("href", "/patient/dependents");
@@ -917,6 +954,7 @@ describe("dependentes", () => {
   it("omite o link de dependentes para quem não tem guarda", async () => {
     mockPatientResources();
     renderArea(<PatientArea />);
+    await showSection("Vacinas");
 
     await screen.findByText("BCG reservada");
     expect(screen.queryByRole("link", { name: "Meus dependentes" }))
@@ -981,6 +1019,7 @@ describe("dependentes", () => {
     expect(active).toHaveAttribute("aria-current", "page");
     expect(active).toHaveAttribute("data-tone", "minor");
 
+    await showSection("Vacinas");
     await waitFor(() => expect(requestedPaths()).toContain("/me/vaccines?page=1&page_size=20"));
     const clinical = actingByPath.filter(([path]) => path !== "/me");
     expect(clinical.length).toBeGreaterThan(0);
@@ -1047,6 +1086,7 @@ describe("dependentes", () => {
     useSessionStore.getState().setActingPatient(9);
 
     renderArea(<PatientArea />);
+    await showSection("Vacinas");
 
     expect(await screen.findByText("BCG reservada")).toBeInTheDocument();
     const clinical = actingByPath.filter(([path]) => path !== "/me");

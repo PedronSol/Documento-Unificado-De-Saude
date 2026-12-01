@@ -1,3 +1,4 @@
+import { openSection } from "./e2e-support/sections";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { fulfillPaged } from "./e2e-support/paged";
 
@@ -216,6 +217,7 @@ test.describe("Governança administrativa", () => {
 
     await page.setViewportSize({ width: 320, height: 740 });
     await page.goto("/home");
+    await openSection(page, "Equipes e responsáveis");
     const accept = page.getByRole("button", {
       name: "Aceitar convite de Cardiologia e Acompanhamento Ambulatorial Integrado",
     });

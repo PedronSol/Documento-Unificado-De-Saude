@@ -1,5 +1,6 @@
 import logging
 import re
+from datetime import timezone
 from typing import Annotated, Any, Optional
 
 from fastapi import (
@@ -42,7 +43,7 @@ from documents.router import (
 )
 from markers.service import create_marker, remove_active_marker, update_active_marker
 from patients.blood_type import update_blood_type
-from pagination import Page, PageRequest, fetch_page, like_pattern, page_request
+from pagination import Page, PageRequest, fetch_page, like_pattern, page_request, search_clause
 from models import (
     BloodTypeResponse,
     BloodTypeUpdate,
@@ -54,6 +55,8 @@ from models import (
     MedicalPatientProfile,
     MedicalRecordResponse,
     MedicalDocumentSummary,
+    ConsultationCreate,
+    ConsultationResponse,
     PatientLinkRequest,
     PatientLinkRequested,
     ProvisionalPatientCreated,
@@ -320,6 +323,97 @@ def get_authorized_medical_patient(
     return patient
 
 
+@router.get("/patients/{patient_id}/consultations", response_model=Page[ConsultationResponse])
+def list_medical_consultations(
+    patient_id: int,
+    page: PageRequest = Depends(page_request),
+    doctor: dict = Depends(get_current_doctor),
+    connection: Any = Depends(get_connection),
+):
+    try:
+        with transaction(connection):
+            get_authorized_medical_patient(patient_id, doctor, connection)
+            clause, terms = search_clause(page.query, ["c.chief_complaint", "c.assessment"])
+            with cursor_scope(connection, dictionary=True) as cursor:
+                result = fetch_page(
+                    cursor,
+                    columns="""c.consultation_id, c.patient_id, c.doctor_user_id,
+                               u.display_name AS doctor_name, c.occurred_at,
+                               c.chief_complaint, c.assessment, c.conduct,
+                               c.follow_up_plan""",
+                    source=f"""FROM medical_consultations c
+                               JOIN users u ON u.user_id = c.doctor_user_id
+                               WHERE c.patient_id = %s{clause}""",
+                    params=(patient_id, *terms),
+                    order_by="c.occurred_at DESC, c.consultation_id DESC",
+                    request=page,
+                    mapper=lambda row: {**row, "occurred_at": row["occurred_at"].replace(tzinfo=timezone.utc)},
+                )
+                record_clinical_event(
+                    cursor,
+                    actor_user_id=doctor["user_id"],
+                    patient_id=patient_id,
+                    action="medical.consultations_viewed",
+                    resource_type="patient",
+                    resource_id=patient_id,
+                )
+        return result
+    except HTTPException:
+        raise
+    except mysql.connector.Error as error:
+        _raise_database_unavailable("Falha ao listar consultas", error)
+
+
+@router.post(
+    "/patients/{patient_id}/consultations",
+    response_model=ConsultationResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_medical_consultation(
+    patient_id: int,
+    payload: ConsultationCreate,
+    doctor: dict = Depends(get_current_doctor),
+    connection: Any = Depends(get_connection),
+):
+    try:
+        with transaction(connection):
+            get_authorized_medical_patient(patient_id, doctor, connection)
+            with cursor_scope(connection, dictionary=True) as cursor:
+                cursor.execute(
+                    """INSERT INTO medical_consultations (
+                        patient_id, doctor_user_id, occurred_at, chief_complaint,
+                        assessment, conduct, follow_up_plan
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+                    (
+                        patient_id, doctor["user_id"], payload.occurred_at.replace(tzinfo=None),
+                        payload.chief_complaint, payload.assessment, payload.conduct,
+                        payload.follow_up_plan,
+                    ),
+                )
+                consultation_id = cursor.lastrowid
+                cursor.execute("SELECT display_name FROM users WHERE user_id = %s", (doctor["user_id"],))
+                doctor_name = cursor.fetchone()["display_name"]
+                record_clinical_event(
+                    cursor,
+                    actor_user_id=doctor["user_id"],
+                    patient_id=patient_id,
+                    action="medical.consultation_created",
+                    resource_type="medical_consultation",
+                    resource_id=consultation_id,
+                )
+        return {
+            **payload.model_dump(),
+            "consultation_id": consultation_id,
+            "patient_id": patient_id,
+            "doctor_user_id": doctor["user_id"],
+            "doctor_name": doctor_name,
+        }
+    except HTTPException:
+        raise
+    except mysql.connector.Error as error:
+        _raise_database_unavailable("Falha ao registrar consulta", error)
+
+
 @router.get("/patients/{patient_id}", response_model=MedicalRecordResponse)
 def get_medical_record(
     patient_id: int,
@@ -356,6 +450,18 @@ def get_medical_record(
                     patient_id=patient_id,
                     marker_status="removed",
                 )
+                cursor.execute(
+                    """
+                    SELECT id_alerta AS alert_id, tipo_alerta AS type,
+                           titulo_alerta AS title, descricao_alerta AS description,
+                           severidade_alerta AS severity
+                    FROM alerts
+                    WHERE patient_id = %s
+                    ORDER BY FIELD(severidade_alerta, 'high', 'medium', 'low'), id_alerta
+                    """,
+                    (patient_id,),
+                )
+                alerts = cursor.fetchall()
                 record_clinical_event(
                     cursor,
                     actor_user_id=doctor["user_id"],
@@ -371,6 +477,7 @@ def get_medical_record(
                 "active": active_markers,
                 "removed": removed_markers,
             },
+            "alerts": alerts,
         }
     except mysql.connector.Error as error:
         _raise_database_unavailable("Falha ao carregar prontuário médico", error)

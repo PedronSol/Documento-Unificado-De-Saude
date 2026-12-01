@@ -21,7 +21,8 @@
 .medical-roster-hero,
 .medical-roster,
 .medical-record-hero,
-.medical-vaccine-section {
+.medical-vaccine-section,
+.medical-alerts-section {
   border: 1px solid var(--ds-color-border);
   border-radius: var(--ds-radius-card);
   background: var(--ds-color-surface);
@@ -91,7 +92,8 @@
 }
 
 .medical-roster>header,
-.medical-vaccine-section>header {
+.medical-vaccine-section>header,
+.medical-alerts-section>header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -104,7 +106,8 @@
 }
 
 .medical-roster h2,
-.medical-vaccine-section h2 {
+.medical-vaccine-section h2,
+.medical-alerts-section h2 {
   margin: 0;
   color: var(--ds-color-text);
   font-family: var(--ds-font-interface);
@@ -510,11 +513,13 @@
   text-align: right;
 }
 
-.medical-vaccine-section {
+.medical-vaccine-section,
+.medical-alerts-section {
   padding: var(--ds-space-4);
 }
 
-.medical-vaccine-section>header>span {
+.medical-vaccine-section>header>span,
+.medical-alerts-section>header>span {
   display: grid;
   min-width: 2.5rem;
   min-height: 2.5rem;
@@ -534,18 +539,19 @@
   margin-top: var(--ds-space-5);
 }
 
-.medical-vaccine-grid article {
+.medical-vaccine-grid [data-slot="card"] {
   display: grid;
   min-width: 0;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--ds-space-3);
   border: 1px solid var(--ds-color-border);
-  border-radius: var(--ds-radius-control);
-  background: var(--ds-color-surface-muted);
+  border-radius: var(--ds-radius-card);
+  background: var(--ds-color-surface);
   padding: var(--ds-space-4);
+  box-shadow: var(--ds-shadow-card);
 }
 
-.medical-vaccine-grid article>svg {
+.medical-vaccine-grid [data-slot="card"]>svg {
   color: var(--ds-color-primary);
 }
 
@@ -570,6 +576,24 @@
   grid-column: 2;
 }
 
+.medical-vaccine-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  margin-top: var(--ds-space-2);
+  border: 0;
+  background: var(--ds-color-success-soft);
+  color: var(--ds-color-success);
+}
+.medical-vaccine-status[data-status="pending"] {
+  background: var(--ds-color-warning-soft);
+  color: var(--ds-color-warning);
+}
+.medical-vaccine-status[data-status="overdue"] {
+  background: var(--ds-color-danger-soft);
+  color: var(--ds-color-danger);
+}
+
 .medical-inline-empty {
   display: flex;
   align-items: center;
@@ -581,6 +605,99 @@
   color: var(--ds-color-text-muted);
   font-size: var(--ds-font-size-sm);
 }
+
+.medical-consultation-section {
+  display: grid;
+  gap: var(--ds-space-5);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-card);
+  background: var(--ds-color-surface);
+  box-shadow: var(--ds-shadow-card);
+  padding: var(--ds-space-4);
+}
+
+.medical-consultation-section h2,
+.medical-consultation-form h3,
+.medical-consultation-list h3 {
+  margin: 0;
+  color: var(--ds-color-text);
+  font-family: var(--ds-font-interface);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.medical-consultation-section h2 { font-size: var(--ds-font-size-xl); }
+.medical-consultation-form h3 { font-size: var(--ds-font-size-lg); }
+
+.medical-consultation-form,
+.medical-consultation-field {
+  display: grid;
+  gap: var(--ds-space-2);
+}
+
+.medical-consultation-form {
+  gap: var(--ds-space-3);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-color-surface-muted);
+  padding: var(--ds-space-4);
+}
+
+.medical-consultation-form p,
+.medical-consultation-list p {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+
+.medical-consultation-form label,
+.medical-consultation-list dt {
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.medical-consultation-form input,
+.medical-consultation-form textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--ds-color-border-strong);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-color-surface);
+  padding: var(--ds-space-3);
+  color: var(--ds-color-text);
+  font-family: var(--ds-font-interface);
+  font-size: var(--ds-font-size-md);
+}
+
+.medical-consultation-form input { min-height: var(--ds-control-min-height); }
+.medical-consultation-form textarea { resize: vertical; }
+.medical-consultation-form input:focus-visible,
+.medical-consultation-form textarea:focus-visible {
+  outline: 2px solid var(--ds-color-focus);
+  outline-offset: 2px;
+}
+
+.medical-consultation-form button { min-height: var(--ds-control-min-height); }
+.medical-consultation-list { display: grid; gap: var(--ds-space-3); }
+.medical-consultation-history-scroll {
+  max-block-size: var(--ds-layout-section-list-max-height);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+.medical-consultation-history-scroll:focus-visible {
+  outline: 2px solid var(--ds-color-focus);
+  outline-offset: var(--ds-space-1);
+}
+.medical-consultation-list article {
+  display: grid;
+  gap: var(--ds-space-2);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-control);
+  padding: var(--ds-space-4);
+}
+.medical-consultation-list dl { display: grid; gap: var(--ds-space-3); margin: 0; }
+.medical-consultation-list dd { margin: var(--ds-space-1) 0 0; overflow-wrap: anywhere; }
 
 .medical-record>.marker-section {
   border-color: var(--ds-color-border);
@@ -690,7 +807,8 @@
     grid-row: 2;
   }
 
-  .medical-vaccine-section {
+  .medical-vaccine-section,
+  .medical-alerts-section {
     padding: var(--ds-space-6);
   }
 
@@ -707,6 +825,34 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+.health-share-scope {
+  margin-bottom: var(--ds-space-5);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-color-surface-muted);
+  padding: var(--ds-space-4);
+}
+
+.health-share-scope h3 {
+  margin: 0 0 var(--ds-space-2);
+  color: var(--ds-color-text);
+  font-family: var(--ds-font-interface);
+  font-size: var(--ds-font-size-sm);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.health-share-scope p,
+.health-share-scope li {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+
+.health-share-scope ul {
+  margin: var(--ds-space-2) 0 0;
+  padding-left: var(--ds-space-5);
 }
 
 .health-share-card {

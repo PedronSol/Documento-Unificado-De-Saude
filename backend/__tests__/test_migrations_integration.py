@@ -103,6 +103,11 @@ def test_aplica_alembic_e_seed_em_mysql_real():
                 f"WHERE table_schema='{database_name}' "
                 "AND table_name='health_shares'"
             ).scalar_one()
+            consultations_table_count = connection.exec_driver_sql(
+                "SELECT COUNT(*) FROM information_schema.tables "
+                f"WHERE table_schema='{database_name}' "
+                "AND table_name='medical_consultations'"
+            ).scalar_one()
             external_identities_table_count = connection.exec_driver_sql(
                 "SELECT COUNT(*) FROM information_schema.tables "
                 f"WHERE table_schema='{database_name}' "
@@ -153,7 +158,7 @@ def test_aplica_alembic_e_seed_em_mysql_real():
                 "SELECT COUNT(*) FROM patients"
             ).scalar_one()
 
-        assert revision == "0016"
+        assert revision == "0017"
         assert patient_count > 0
         assert user_counts["total"] == 7
         assert user_counts["unique_cpfs"] == 7
@@ -162,6 +167,7 @@ def test_aplica_alembic_e_seed_em_mysql_real():
         assert audit_table_count == 1
         assert markers_table_count == 1
         assert shares_table_count == 1
+        assert consultations_table_count == 1
         assert external_identities_table_count == 1
         assert password_hash_nullable == "YES"
         assert care_group_count == 3
@@ -409,7 +415,7 @@ def test_migra_identidade_e_relacoes_legadas_para_ids_internos():
                 """
             ).scalars().all()
 
-        assert revision == "0016"
+        assert revision == "0017"
         assert user["display_name"] == "Ana da Silva"
         assert user["email"] == "ana@example.com"
         assert user["password_hash"] == "hash-legado"

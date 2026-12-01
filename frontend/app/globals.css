@@ -11,12 +11,14 @@
 @import '../styles/identity.css';
 @import '../styles/settings.css';
 @import '../styles/patient.css';
+@import '../styles/clinical-navigation.css';
 @import '../styles/markers.css';
 @import '../styles/vaccines.css';
 @import '../styles/dialogs.css';
 @import '../styles/states.css';
 @import '../styles/responsive.css';
 @import '../styles/medical.css';
+@import '../styles/landing.css';
 @import '../styles/admin.css';
 @import '../styles/dependents.css';
 @import '../styles/lists.css';

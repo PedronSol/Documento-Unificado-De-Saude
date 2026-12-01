@@ -1,84 +1,107 @@
 /* Histórico de vacinação. */
+.clinical-section .compact-action {
+  min-height: var(--ds-control-min-height);
+  border-color: var(--ds-color-primary-border);
+  border-radius: var(--ds-radius-control);
+  background: var(--ds-color-primary-soft);
+  color: var(--ds-color-primary);
+  font-family: var(--ds-font-interface);
+}
+
+.clinical-section .compact-action:hover {
+  background: var(--ds-color-primary-soft);
+  color: var(--ds-color-primary-hover);
+}
+
 .vaccine-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
-  gap: 0.75rem;
+  gap: var(--ds-space-3);
 }
 
 .vaccine-entry {
   position: relative;
-  min-height: 14rem;
-  border: 1px solid #e5e9ef;
-  border-radius: 0.9rem;
-  background: #f7f8fa;
-  padding: 1.3rem;
+  gap: var(--ds-space-1);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-card);
+  background: var(--ds-color-surface);
+  padding: var(--ds-space-5);
+  box-shadow: var(--ds-shadow-card);
 }
 
 .vaccine-status {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  color: #0d896d;
-  font-size: 0.65rem;
-  font-weight: 700;
+  gap: var(--ds-space-1);
+  border: 0;
+  background: var(--ds-color-success-soft);
+  color: var(--ds-color-success);
+  font-size: var(--ds-font-size-xs);
+  font-weight: var(--ds-font-weight-semibold);
 }
 
 .vaccine-status[data-status="pending"] {
-  color: #936b25;
+  background: var(--ds-color-warning-soft);
+  color: var(--ds-color-warning);
 }
 
 .vaccine-status[data-status="overdue"] {
-  color: var(--danger);
+  background: var(--ds-color-danger-soft);
+  color: var(--ds-color-danger);
 }
 
 .vaccine-entry h3 {
-  margin: 0.8rem 0 0.3rem;
-  color: #102341;
-  font-family: var(--sans);
-  font-size: 1.25rem;
-  font-weight: 600;
+  margin: var(--ds-space-3) 0 0;
+  color: var(--ds-color-text);
+  font-family: var(--ds-font-interface);
+  font-size: var(--ds-font-size-lg);
+  font-weight: var(--ds-font-weight-semibold);
 }
 
 .vaccine-entry p,
 .vaccine-entry small {
   display: block;
   margin: 0;
-  color: var(--ink-soft);
-  font-size: 0.72rem;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
 }
 
 .vaccine-entry small {
-  margin-top: 0.65rem;
-  color: #809088;
-  font-size: 0.65rem;
+  margin-top: var(--ds-space-3);
+  color: var(--ds-color-text-subtle);
+  font-size: var(--ds-font-size-xs);
 }
 
 .vaccine-actions {
   position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
+  top: var(--ds-space-2);
+  right: var(--ds-space-2);
   display: flex;
-  gap: 0.25rem;
+  gap: var(--ds-space-1);
 }
 
-.vaccine-actions button,
-.clinical-dialog header button {
+.vaccine-actions button {
   display: grid;
-  width: 1.8rem;
-  height: 1.8rem;
+  min-width: var(--ds-control-min-height);
+  min-height: var(--ds-control-min-height);
   place-items: center;
   border: 0;
-  border-radius: 0.3rem;
+  border-radius: var(--ds-radius-control);
   background: transparent;
-  color: #71847d;
+  color: var(--ds-color-primary);
 }
 
 .vaccine-actions button:hover {
-  background: var(--green-wash);
-  color: var(--green-dark);
+  background: var(--ds-color-primary-soft);
+  color: var(--ds-color-primary-hover);
 }
 
 .vaccine-actions button:last-child:hover {
-  background: #f8eae6;
-  color: var(--danger);
+  background: var(--ds-color-danger-soft);
+  color: var(--ds-color-danger);
+}
+
+.vaccine-actions button:focus-visible {
+  outline: 2px solid var(--ds-color-focus);
+  outline-offset: 2px;
 }
