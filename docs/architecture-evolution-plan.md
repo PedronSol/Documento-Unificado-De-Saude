@@ -235,7 +235,7 @@ flowchart TD
 | 11 | Armazenamento e digitalização de documentos | 5, 7, 10 | DONE | [PR #12](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/12) |
 | 12 | OCR e revisão | 11; executado após 16 | PLANNED (postergado) | `docs/specs/021-health-document-ocr.md` |
 | 13 | Organização do frontend | 3, 4, 7–11, 15 | DONE | [PR #13](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/13) |
-| 13 (complemento) | Landing page pública integrada | Step 13 concluído | DONE | [PR #19](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/19); commits `1f9d027`, `821a447` |
+| 13 (complemento) | Landing page pública integrada | Step 13 concluído | DONE | [PR #19](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/19); commits `1f9d027`, `821a447` e correção de links de login |
 | 14 | Consolidação operacional | 7–11, 13, 15 | PLANNED | — |
 | 15 | Cadastro assistido de pacientes e responsáveis legais | 7, 8, 9, 10 | DONE | [PR #11](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/11) |
 | 16 | Deploy da aplicação | 14 | PLANNED | — |
@@ -893,6 +893,7 @@ Uma tarefa só pode ser marcada como `DONE` quando:
 | 2026-12-01 | 13 (complemento) | SPEC REVIEW → SPEC APPROVED → IN PROGRESS | Aprovação do usuário; `docs/specs/047-public-landing-page.md` | Spec aprovada; iniciou-se o ciclo RED para a rota pública e a navegação. |
 | 2026-12-01 | 13 (complemento) | IN PROGRESS → DONE | Worktree `dus-landing-page`; commit/PR pendente | Landing integrada em `/`, login mantido em `/login`, ilustrações sem dados demonstrativos; 370 testes unitários, 13 E2E direcionados (landing, login e PWA) e build aprovados. |
 | 2026-12-01 | 13 (complemento) | ENTREGA PUBLICADA PARA REVISÃO | [PR #19](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/19) | Commits `1f9d027` (spec/plan) e `821a447` (landing e testes); PR aberto contra `develop`. |
+| 2026-12-01 | 13 (complemento) | AJUSTE EM REVISÃO | [PR #19](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/19) | Links “Entrar” e “Já tenho conta” adicionados com destino `/login`; RED/GREEN e referências de validação registradas na spec e no PLAN. |
 | 2026-10-11 | 11 (complemento) | PLANNED → SPEC REVIEW | `docs/specs/022-medical-document-upload.md` | Médico autorizado passa a enviar documentos ao paciente e remover somente os que enviou; autoria persistida pela migration `0015`. Implementação aguarda revisão. |
 | 2026-10-11 | 11 (complemento) | SPEC REVIEW → SPEC APPROVED | `docs/specs/022-medical-document-upload.md` | Paciente pode remover documento médico com confirmação reforçada; `403` explicativo ao médico; envio a menor e provisório permitido. Próximo passo: RED da migration `0015`. |
 | 2026-10-11 | 11 (complemento) | SPEC APPROVED → IMPLEMENTED | `1f4dc10` e `8c8b7f7` (branch `feat/medical-document-upload`) | Médico autorizado envia documentos e remove só os próprios; migration `0015` registra autor e papel; paciente remove documento médico somente após confirmação marcada. 275 testes backend (MySQL real), 248 unitários, 45 E2E e build aprovados. |

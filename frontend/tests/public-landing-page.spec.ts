@@ -7,22 +7,25 @@ test.describe('Landing pública', () => {
       await page.goto('/');
       await expect(page.getByRole('heading', { name: /sua saúde completa/i })).toBeVisible();
       await expect(page.getByRole('link', { name: 'Criar meu DUS agora' })).toHaveAttribute('href', '/register');
-      await expect(page.locator('.landing-hero-image .landing-preview')).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Já tenho conta' })).toHaveAttribute('href', '/login');
+      await expect(page.locator('.hero-card')).toBeVisible();
+      await expect(page.locator('.app-screenshot-real')).toHaveCount(3);
+      expect(await page.locator('.app-screenshot-real').evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 
       if (width === 320) {
-        const menu = page.getByRole('button', { name: 'Abrir menu' });
+        const menu = page.getByRole('button', { name: 'Abrir Menu' });
         await expect(menu).toBeVisible();
         await menu.focus();
         await page.keyboard.press('Enter');
-        const mobileNavigation = page.getByRole('navigation', { name: 'Menu móvel' });
+        const mobileNavigation = page.locator('#mobileNav');
         await expect(mobileNavigation).toBeVisible();
-        await expect(mobileNavigation.getByRole('link', { name: 'Entrar', exact: true })).toHaveAttribute('href', '/login');
-        await expect(page.getByRole('button', { name: 'Fechar menu' })).toHaveAttribute('aria-expanded', 'true');
+        await expect(menu).toHaveAttribute('aria-expanded', 'true');
         await mobileNavigation.getByRole('link', { name: 'Recursos' }).click();
         await expect(page).toHaveURL('/#recursos');
-        await expect(page.getByRole('button', { name: 'Abrir menu' })).toHaveAttribute('aria-expanded', 'false');
+        await expect(menu).toHaveAttribute('aria-expanded', 'false');
       } else {
+        await expect(page.getByRole('link', { name: 'Criar meu DUS', exact: true })).toHaveAttribute('href', '/register');
         await expect(page.getByRole('link', { name: 'Entrar', exact: true })).toHaveAttribute('href', '/login');
       }
     });

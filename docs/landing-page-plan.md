@@ -2,42 +2,40 @@
 
 ## Escopo
 
-Entregar a spec `docs/specs/047-public-landing-page.md` na worktree
-`dus-landing-page`, convertendo a referência estática em uma rota Next.js pública.
+Manter a spec `docs/specs/047-public-landing-page.md` na worktree
+`dus-landing-page` e integrar a landing original de forma visualmente fiel à
+rota pública Next.js, preservando seus assets e interações.
 
 ## Etapas
 
 1. **SPEC REVIEW — concluído (2026-12-01)** — spec aprovada pelo usuário.
 2. **RED — concluído (2026-12-01)** — teste mínimo falhou ao resolver
    `@/app/login/page`, que ainda não existia; falha esperada registrada na spec.
-3. **GREEN — concluído** — mover a página de login existente para `/login`; converter a
-   referência em componentes React por feature; integrar a landing em `/`; copiar
-   apenas assets usados para `frontend/public/`; apontar CTAs a rotas internas.
-4. **REFACTOR — concluído** — substituir screenshots com dados de demonstração
-   por ilustrações abstratas em CSS; alinhar classes e estilos
-   aos tokens existentes, validar semântica, foco, movimento reduzido e layout.
-5. **VERIFICAÇÃO — concluída** — 370 testes unitários, 11 E2E direcionados
-   (login/PWA), 2 E2E da landing em 320 px e 1366 px, build e `git diff --check`.
-   Playwright usou Google Chrome do host porque o instalador não suporta Ubuntu
-   26.04.
-6. **DOCUMENTAÇÃO — concluída** — roadmap e spec atualizados. Referência de
-   entrega: mudanças locais não commitadas na worktree `dus-landing-page`.
+3. **GREEN** — preservar `/login`; trazer HTML, CSS, JavaScript e assets
+   originais à rota `/`; apontar CTAs para `/register`.
+4. **REFACTOR** — isolar seletores CSS na landing, corrigir atributos acessíveis
+   sem alterar a aparência e preservar movimento/stepper original.
+5. **VERIFICAÇÃO** — comparar visual em 320 px e desktop amplo, validar menu,
+   stepper, CTAs, regressão de login, build e `git diff --check`.
+6. **DOCUMENTAÇÃO** — atualizar spec, roadmap e PR com a correção de fidelidade.
 
-## Decisões propostas para revisão
+## Resultado da correção
 
-- Preservar o formulário em `/login` e usar `/` exclusivamente como landing.
-- Destinar CTAs de acesso a `/login` e cadastro a `/register`.
-- Recriar o comportamento do menu/carrossel em React acessível, sem manter
-  `app.js` com manipulação direta do DOM.
-- Adaptar o visual à fonte Instrument Sans, ao design system e aos tokens
-  semânticos existentes, em vez de portar as variáveis isoladas da referência.
-- Não adicionar analytics, dependências ou chamadas à API.
-
-## Estado atual
-
-- Spec: DONE.
-- Implementação: concluída.
-- RED/GREEN/REFACTOR: registrados na spec.
-- Verificação: unitários, E2E e build aprovados.
-- Commits: `1f9d027` (spec e plano), `821a447` (implementação e testes).
-- PR: [#19 — feat(frontend): add public DUS landing page](https://github.com/PedronSol/Documento-Unificado-De-Saude/pull/19), aberto contra `develop`.
+- HTML e conteúdo da origem são integrados na rota `/` e o CSS é escopado em
+  `.dus-landing-root` para preservar outras áreas do produto.
+- Screenshots, copy, cores, tipografia, menu e stepper/carrossel correspondem à
+  landing original. Os CTAs de cadastro apontam para `/register`.
+- A rota de login segue em `/login`.
+- “Entrar” aparece ao lado de “Criar meu DUS” na barra superior, e “Já tenho
+  conta” logo abaixo do CTA principal da hero; ambos levam a `/login`.
+- RED da correção visual: os novos testes falharam quando a copy original e o
+  seletor `#mobileNav` não existiam na implementação redesenhada.
+- RED/GREEN dos links de login: o teste unitário falhou primeiro pela ausência
+  de “Entrar”; após a implementação, os testes da landing passaram (3/3).
+- Verificação E2E dos links e responsividade passou em 320 px e 1366 px. Build
+  e `git diff --check` passaram. Reexecução isolada dos dois testes que
+  excederam timeout na suíte completa passou (21/21); a suíte integral reportou
+  368/370 por timeouts nesses dois casos não relacionados à landing.
+- Os E2E usaram o Google Chrome instalado no host, pois o instalador Playwright
+  desta versão não suporta Ubuntu 26.04.
+- Atualização do PR: commits da correção serão registrados após o push.
